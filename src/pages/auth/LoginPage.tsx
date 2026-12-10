@@ -31,7 +31,7 @@ export default function LoginPage() {
     const { error: e } = await fn(data.email, data.password);
     setLoading(false);
     if (e) { setError(e.message); return; }
-    navigate("/dashboard");
+    navigate("/today");
   };
 
   return (

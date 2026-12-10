@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./navItems";
 
 const TITLES: Record<string, string> = {
+  "/today":     "Today",
   "/dashboard": "Dashboard",
-  "/workouts":  "Workout Log",
+  "/workouts":  "Activities",
   "/workouts/new": "New Workout",
   "/exercises": "Exercise Library",
   "/plan":      "Your Plan",
@@ -18,7 +19,7 @@ const TITLES: Record<string, string> = {
 
 export default function Topbar() {
   const { pathname } = useLocation();
-  const title = TITLES[pathname] ?? (pathname.startsWith("/plan/week/") ? "Plan Overview" : "MyFit");
+  const title = TITLES[pathname] ?? (pathname.startsWith("/plan/week/") ? "Plan Overview" : pathname.startsWith("/plan/session/") ? "Workout" : "MyFit");
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/60">

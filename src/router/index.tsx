@@ -17,6 +17,9 @@ import PlanNotesPage from "@/pages/PlanNotesPage";
 import PlanWeekDetailPage from "@/pages/PlanWeekDetailPage";
 import PlanOverviewPage from "@/pages/PlanOverviewPage";
 import PlanManagePage from "@/pages/PlanManagePage";
+import PlanSessionPage from "@/pages/PlanSessionPage";
+import TodayPage from "@/pages/TodayPage";
+import RunTrackerPage from "@/pages/RunTrackerPage";
 import BenWorkoutsPage from "@/pages/BenWorkoutsPage";
 import HansonsSchedulePage from "@/pages/HansonsSchedulePage";
 
@@ -26,7 +29,9 @@ export const router = createBrowserRouter([
   {
     element: <AuthGuard><AppLayout /></AuthGuard>,
     children: [
-      { index: true, element: <Navigate to="/dashboard" replace /> },
+      { index: true, element: <Navigate to="/today" replace /> },
+      { path: "/today",            element: <TodayPage /> },
+      { path: "/run",              element: <RunTrackerPage /> },
       { path: "/dashboard",        element: <DashboardPage /> },
       { path: "/workouts",         element: <WorkoutLogPage /> },
       { path: "/workouts/new",     element: <NewWorkoutPage /> },
@@ -39,6 +44,7 @@ export const router = createBrowserRouter([
       { path: "/plan/overview",    element: <PlanOverviewPage /> },
       { path: "/plan/manage",      element: <PlanManagePage /> },
       { path: "/plan/week/:week",  element: <PlanWeekDetailPage /> },
+      { path: "/plan/session/:id", element: <PlanSessionPage /> },
       { path: "/plan/ben",         element: <BenWorkoutsPage /> },
       { path: "/plan/hansons",     element: <HansonsSchedulePage /> },
       { path: "/plan/:week",       element: <PlanWeekPage /> },
