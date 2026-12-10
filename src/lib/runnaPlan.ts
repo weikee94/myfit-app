@@ -150,22 +150,48 @@ export function durationRange(s: PlanSession): string | null {
 
 // ── Race-time estimate ───────────────────────────────────────────────────────
 
-function parseTime(t: string): number {
-  return t.split(":").map(Number).reduce((acc, n) => acc * 60 + n, 0);
-}
-
 export function formatHms(sec: number): string {
   const s = Math.round(sec);
   return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Riegel (T2 = T1 × (D2/D1)^1.06) from each entered race time; the range spans the predictions. */
-export function estimatedRaceRange(targetKm = RUNNA_PLAN_META.raceKm): { low: number; high: number } {
-  const predictions = RUNNA_PLAN_META.raceTimes.map((r) => parseTime(r.time) * Math.pow(targetKm / r.km, 1.06));
+/** m:ss or h:mm:ss */
+export function formatRaceTime(sec: number): string {
+  const s = Math.round(sec);
+  return s >= 3600 ? formatHms(s) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function riegel(seconds: number, fromKm: number, toKm: number): number {
+  return seconds * Math.pow(toKm / fromKm, 1.06);
+}
+
+/** Riegel (T2 = T1 × (D2/D1)^1.06) from each race time; the range spans the predictions. */
+export function estimatedRaceRange(times: { km: number; seconds: number }[], targetKm = RUNNA_PLAN_META.raceKm): { low: number; high: number } {
+  const predictions = times.map((t) => riegel(t.seconds, t.km, targetKm));
   return { low: Math.min(...predictions), high: Math.max(...predictions) };
 }
 
 export function weeksUntilRace(now = new Date()): number {
   const race = parseISO(RUNNA_PLAN_META.raceDate);
   return Math.max(0, Math.ceil((race.getTime() - startOfDay(now).getTime()) / (7 * 86_400_000)));
+}
+
+// ── Sessions ────────────────────────────────────────────────────────────────
+
+export function findSession(weeks: PlanWeek[], id: string): PlanSession | undefined {
+  const week = Number(id.split("-")[0]);
+  return weeks[week - 1]?.sessions.find((s) => s.id === id);
+}
+
+export function sessionsOn(weeks: PlanWeek[], date: Date): PlanSession[] {
+  const key = dayKey(date);
+  return weeks.flatMap((w) => w.sessions).filter((s) => dayKey(s.date) === key);
+}
+
+/** Pace band from the plan (RUNNA_MAIN.paces) for the run type, as text. */
+export function targetPace(type: RunType): { label: string; pace: string } | null {
+  const key: Partial<Record<RunType, string>> = { easy: "E", long: "L", tempo: "T", race: "MP" };
+  const k = key[type];
+  const p = k ? RUNNA_MAIN.paces.find((x) => x.key === k) : undefined;
+  return p ? { label: p.label, pace: `${p.pace}/km` } : null;
 }

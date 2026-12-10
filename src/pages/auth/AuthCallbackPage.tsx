@@ -7,7 +7,7 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     supabase.auth.exchangeCodeForSession(window.location.search).finally(() => {
-      navigate("/dashboard", { replace: true });
+      navigate("/today", { replace: true });
     });
   }, [navigate]);
 

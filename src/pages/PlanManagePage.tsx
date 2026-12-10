@@ -1,11 +1,11 @@
 import { format, parseISO } from "date-fns";
 import MedalBadge from "@/components/progress/MedalBadge";
+import RaceTimeEditor from "@/components/runna-plan/RaceTimeEditor";
 import { RUNNA_PLAN_META as meta } from "@/data/plans/runnaMain";
 
-function Row({ label, value, badge }: { label: string; value: string; badge?: string }) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center gap-4 rounded-2xl border bg-card px-5 py-4">
-      {badge && <MedalBadge size={44}><span className="text-xs">{badge}</span></MedalBadge>}
       <div>
         <p className="text-sm text-muted-foreground">{label}</p>
         <p className="text-lg">{value}</p>
@@ -43,7 +43,7 @@ export default function PlanManagePage() {
       </Section>
 
       <Section title="Current race times" intro="A shorter and a longer race time; the race-time estimate is based on these.">
-        {meta.raceTimes.map((r) => <Row key={r.label} label={r.label} value={`${r.time} - ${r.km === 10 ? "10km" : "Half Marathon"}`} badge={r.badge} />)}
+        <RaceTimeEditor />
       </Section>
 
       <Section title="Running schedule">
@@ -54,7 +54,7 @@ export default function PlanManagePage() {
         <Row label="After race day" value={meta.recovery} />
       </Section>
 
-      <p className="text-sm text-muted-foreground">These settings mirror the plan in the Runna app. Change them there, then update them here.</p>
+      <p className="text-sm text-muted-foreground">Race times are saved on this device and update the race estimate. The other settings describe how this plan was built.</p>
     </div>
   );
 }
