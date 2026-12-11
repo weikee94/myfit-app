@@ -14,22 +14,22 @@ export default function StravaCallbackPage() {
   const started = useRef(false);                 // the code is single-use: never exchange it twice (StrictMode)
   const [failure, setFailure] = useState<string | null>(null);
 
-  const code = params.get("code");
-  const state = params.get("state");
-  const scope = params.get("scope");
-  const denied = params.get("error");
+  // The code is single-use: read it once, then take it out of the address bar so a refresh cannot resubmit it.
+  const [auth] = useState(() => ({ code: params.get("code"), state: params.get("state"), scope: params.get("scope"), denied: params.get("error") }));
+  const { code, state, scope, denied } = auth;
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    navigate("/integrations/strava/callback", { replace: true });
     if (denied || !code || !state) {
       setFailure(denied ? "You chose not to connect Strava." : "Strava didn't send back an authorization code.");
       return;
     }
-    connect.mutate({ code, state, scope: scope ?? "" }, {
-      onSuccess: () => navigate("/profile", { replace: true }),
-      onError: (e) => setFailure(e instanceof Error ? e.message : "Couldn't connect Strava."),
-    });
+    // Promise callbacks (not mutate()'s per-call ones) so a StrictMode remount in development cannot drop them.
+    connect.mutateAsync({ code, state, scope: scope ?? "" })
+      .then(() => navigate("/profile", { replace: true }))
+      .catch((e) => setFailure(e instanceof Error ? e.message : "Couldn't connect Strava."));
   }, [code, state, scope, denied, connect, navigate]);
 
   return (

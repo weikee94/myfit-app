@@ -9,8 +9,24 @@ const OAUTH = 'https://www.strava.com/oauth';
 export class StravaError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
-/** 401: the token was revoked or is invalid — the user has to reconnect. */
-export class StravaUnauthorized extends StravaError {}
+/** Why Strava refused a token request, read from its error body. */
+export type RefusalReason = 'credentials' | 'code' | 'refresh' | 'unknown';
+
+/** 401 / 400 on a token: revoked or invalid — the user has to reconnect (or the app's own credentials are wrong). */
+export class StravaUnauthorized extends StravaError {
+  constructor(status: number, message: string, public reason: RefusalReason = 'unknown') { super(status, message); }
+}
+
+/** Strava's error bodies look like {"message":"Bad Request","errors":[{"resource":"AuthorizationCode","field":"code","code":"invalid"}]}. */
+export function classifyRefusal(body: string): RefusalReason {
+  try {
+    const resources = ((JSON.parse(body) as { errors?: { resource?: string }[] }).errors ?? []).map((e) => e.resource);
+    if (resources.includes('Application')) return 'credentials';
+    if (resources.includes('AuthorizationCode')) return 'code';
+    if (resources.includes('RefreshToken')) return 'refresh';
+  } catch { /* not JSON */ }
+  return 'unknown';
+}
 /** 429: 100 requests / 15 min or 1000 / day exhausted. `retryAfterSec` is when the window reopens. */
 export class StravaRateLimited extends StravaError {
   constructor(message: string, public retryAfterSec: number) { super(429, message); }
@@ -63,8 +79,13 @@ export function createStravaClient(cfg: StravaConfig) {
       body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, ...params }),
     });
     if (res.status === 429) throw new StravaRateLimited('Strava rate limit reached', retryAfterSeconds(res.headers, now()));
-    // A bad / used code or a revoked refresh token is a 400 or 401 here: treat both as "reconnect".
-    if (res.status === 400 || res.status === 401) throw new StravaUnauthorized(res.status, 'Strava refused the authorization code or refresh token');
+    // A bad / used code, wrong app credentials or a revoked refresh token all come back as 400 or 401.
+    if (res.status === 400 || res.status === 401) {
+      const body = await res.text().catch(() => '');
+      // Strava's error body never contains our secret; log it so the function logs say why.
+      console.error(`strava refused the ${params.grant_type} request (${res.status}): ${body.slice(0, 300)}`);
+      throw new StravaUnauthorized(res.status, 'Strava refused the authorization code or refresh token', classifyRefusal(body));
+    }
     const body = await json<StravaTokens & { athlete?: StravaAthlete }>(res);
     return {
       tokens: { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: body.expires_at },
