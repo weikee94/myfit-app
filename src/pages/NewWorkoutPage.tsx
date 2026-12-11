@@ -9,12 +9,12 @@ import { useCreateWorkout } from "@/hooks/useWorkouts";
 import { useWorkoutSession } from "@/store/workoutSessionStore";
 import { useAuth } from "@/hooks/useAuth";
 import type { WorkoutInsert } from "@/types/database";
-import type { WorkoutType } from "@/types/workout";
+import type { SportType } from "@/types/workout";
 
 export default function NewWorkoutPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [type, setType] = useState<WorkoutType>("strength");
+  const [type, setType] = useState<SportType>("strength");
   const createWorkout   = useCreateWorkout();
   const session         = useWorkoutSession();
 

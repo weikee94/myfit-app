@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchWorkouts, fetchWorkoutById, createWorkout, deleteWorkout,
-         finalizeStrengthWorkout, fetchWeekWorkouts, fetchAllCompletedWorkouts } from "@/api/workouts";
+         finalizeStrengthWorkout, fetchWeekWorkouts, fetchAllCompletedWorkouts,
+         fetchWorkoutLaps, fetchWorkoutStreams } from "@/api/workouts";
 import type { WorkoutInsert } from "@/types/database";
 import type { ActiveExercise } from "@/store/workoutSessionStore";
 
@@ -10,6 +11,15 @@ export function useWorkouts() {
 
 export function useWorkout(id: string) {
   return useQuery({ queryKey: ["workouts", id], queryFn: () => fetchWorkoutById(id), enabled: !!id });
+}
+
+// Laps / streams only exist for synced or imported activities, so hand-logged ones never query them.
+export function useWorkoutLaps(workoutId: string, enabled: boolean) {
+  return useQuery({ queryKey: ["workout-laps", workoutId], queryFn: () => fetchWorkoutLaps(workoutId), enabled: !!workoutId && enabled });
+}
+
+export function useWorkoutStreams(workoutId: string, enabled: boolean) {
+  return useQuery({ queryKey: ["workout-streams", workoutId], queryFn: () => fetchWorkoutStreams(workoutId), enabled: !!workoutId && enabled });
 }
 
 export function useAllCompletedWorkouts() {

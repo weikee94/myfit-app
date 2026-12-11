@@ -1,8 +1,8 @@
 import { Waves, Bike, Footprints, Dumbbell } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { WorkoutType } from "@/types/workout";
+import type { SportType } from "@/types/workout";
 
-const TYPES: { value: WorkoutType; label: string; icon: React.ElementType; color: string }[] = [
+const TYPES: { value: SportType; label: string; icon: React.ElementType; color: string }[] = [
   { value: "swim",     label: "Swim",     icon: Waves,          color: "text-swim border-swim/40 hover:bg-swim/10 data-[active=true]:bg-swim/15 data-[active=true]:border-swim" },
   { value: "bike",     label: "Bike",     icon: Bike,           color: "text-bike border-bike/40 hover:bg-bike/10 data-[active=true]:bg-bike/15 data-[active=true]:border-bike" },
   { value: "run",      label: "Run",      icon: Footprints, color: "text-run border-run/40 hover:bg-run/10 data-[active=true]:bg-run/15 data-[active=true]:border-run" },
@@ -10,8 +10,8 @@ const TYPES: { value: WorkoutType; label: string; icon: React.ElementType; color
 ];
 
 interface Props {
-  value: WorkoutType;
-  onChange: (type: WorkoutType) => void;
+  value: SportType;
+  onChange: (type: SportType) => void;
 }
 
 export default function WorkoutTypeSelector({ value, onChange }: Props) {

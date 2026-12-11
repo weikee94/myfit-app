@@ -17,7 +17,7 @@ import { cn, sportLabel } from "@/lib/utils";
 import { personalRecords, totals } from "@/lib/progressStats";
 import type { Workout, WorkoutType } from "@/types/workout";
 
-const TYPES: WorkoutType[] = ["run", "strength", "bike", "swim"];
+const TYPES: WorkoutType[] = ["run", "strength", "bike", "swim", "other"];
 const MONTHS = Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), "MMMM"));
 
 // A chip that opens a native select (so phones get their own picker).

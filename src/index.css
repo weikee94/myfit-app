@@ -49,6 +49,7 @@
     --bike: 32 95% 40%;
     --run: 142 72% 33%;
     --strength: 271 81% 50%;
+    --other: 220 9% 46%;            /* walks, hikes, yoga … anything outside the four sports */
 
     /* Training-plan session types: solid colour + gradient stops (see runnaPlan.ts) */
     --plan-easy: 84 81% 44%;       --plan-easy-from: 85 85% 35%;       --plan-easy-to: 48 96% 53%;
@@ -136,6 +137,7 @@
     --bike: 38 92% 50%;
     --run: 142 71% 45%;
     --strength: 271 91% 65%;
+    --other: 220 9% 62%;
 
     --live: 83 78% 55%;
     --live-foreground: 0 0% 7%;

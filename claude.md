@@ -105,6 +105,9 @@ Key strengths of MyFit (per user):
   Attribution lives in `THIRD_PARTY_NOTICES.md`. The library now exceeds Supabase's 1000-row cap, so `fetchExercises` pages.
 - Test both library browsing and live active workout flows when touching exercise visuals.
 
+## Activity data
+- Synced / imported activities live in `workouts` (+ `workout_streams`, `workout_laps`); see `docs/activity-data.md` for the schema, the idempotent-upsert rule and the Strava / Garmin roadmap. Migration `011` must be applied in Supabase before any sync writes data.
+
 ## Design system
 - All visual values are tokens (`src/index.css` → `tailwind.config.js`); see `docs/design-system.md`.
 - Never hard-code colours (hex, `bg-red-500`), radii, font sizes, shadows, z-indexes or arbitrary px values in components —

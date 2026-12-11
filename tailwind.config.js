@@ -73,6 +73,7 @@ export default {
         bike:     hslVar("bike"),
         run:      hslVar("run"),
         strength: hslVar("strength"),
+        other:    hslVar("other"),
         plan: Object.fromEntries(PLAN_TYPES.map((t) => [t, hslVar(`plan-${t}`)])),
         live:   withForeground("live"),
         paused: withForeground("paused"),

@@ -1,3 +1,4 @@
+import { workoutMinutes } from "@/lib/progressStats";
 import { useWeekWorkouts } from "./useWorkouts";
 import type { WeekSummary } from "@/types/workout";
 
@@ -6,9 +7,9 @@ export function useDashboard() {
 
   const summary: WeekSummary = weekWorkouts.reduce(
     (acc, w) => {
-      if (w.type === "swim")     acc.swimMinutes     += w.duration_minutes ?? 0;
-      if (w.type === "bike")     acc.bikeMinutes     += w.duration_minutes ?? 0;
-      if (w.type === "run")      acc.runMinutes      += w.duration_minutes ?? 0;
+      if (w.type === "swim")     acc.swimMinutes     += workoutMinutes(w);
+      if (w.type === "bike")     acc.bikeMinutes     += workoutMinutes(w);
+      if (w.type === "run")      acc.runMinutes      += workoutMinutes(w);
       if (w.type === "strength") acc.strengthSessions += 1;
       acc.totalSessions += 1;
       return acc;
