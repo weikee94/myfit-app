@@ -27,18 +27,31 @@ Strava  ── webhook events (create / update / delete / deauthorize) ─▶   
    | `ALLOWED_HOSTS` *(optional)* | comma-separated hosts the app is served from; default `myfit-app-blue.vercel.app,localhost` |
 
    `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
-4. **Deploy** (Supabase CLI; `<project-ref>` is the subdomain of `VITE_SUPABASE_URL`):
+4. **Deploy the function.** Pick one:
+
+   **A. From the Supabase dashboard — no terminal needed** (use this from a cloud / browser-only setup):
+   1. Open `supabase/bundles/strava.ts` on GitHub and copy the whole file (it is the function and its helpers
+      bundled into one file).
+   2. Supabase dashboard → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+   3. Name it exactly `strava`, replace the editor's contents with the pasted file, click **Deploy**.
+   4. Open the function's **Settings** and switch **Verify JWT** (a.k.a. "Enforce JWT verification") **off**, then save.
+      Strava's webhook calls carry no Supabase session, so with it on they would be rejected; the function checks the
+      signed-in user's JWT itself for everything the app calls.
+
+   **B. Supabase CLI** (a machine with a terminal; `<project-ref>` is the subdomain of `VITE_SUPABASE_URL`):
    ```bash
    npx supabase login
    npx supabase link --project-ref <project-ref>
    npx supabase functions deploy strava --no-verify-jwt
    ```
-   `--no-verify-jwt` is required: Strava's webhook calls carry no Supabase session. The function checks the
-   user's JWT itself for everything the app calls. If the CLI complains about Docker, add `--use-api`.
+   If the CLI complains about Docker, add `--use-api`.
+
+   Either way, after changing anything under `supabase/functions/strava/` run `npm run bundle:strava` (A) or deploy
+   again (B). `npm run check` fails if the bundle is out of date.
 5. In the app: **Profile → Strava → Connect Strava**. Approve on Strava (keep "View data about your activities"
    ticked). The first import runs while the page is open; the webhook is registered automatically on first connect.
 
-Re-deploy after any change under `supabase/functions/strava/`; no other setup repeats.
+Re-deploy after any change under `supabase/functions/strava/`; no other setup repeats. Secrets are kept across deploys.
 
 ## What the sync does
 - **History**: pages of 200 activities, newest first, 3 pages per request; the app keeps asking until done. Progress is
@@ -80,6 +93,7 @@ Re-deploy after any change under `supabase/functions/strava/`; no other setup re
 | Symptom | Cause / fix |
 |---|---|
 | Strava shows "redirect_uri invalid" | The app's *Authorization Callback Domain* must equal the host in the address bar (domain only). |
+| New activities never arrive but "Sync now" works | "Verify JWT" is still on for the function — switch it off (step 4). |
 | "Strava request failed" right after clicking Connect | Function not deployed, or a secret is missing — see the function logs (dashboard → Edge Functions → strava → Logs); a missing secret is named in the error. |
 | Browser console shows a CORS error | The host is not in `ALLOWED_HOSTS` (preview deployments use other hostnames). |
 | "Reconnect" button on the Strava card | Strava revoked or expired the authorization. Tap Reconnect. |
@@ -87,6 +101,8 @@ Re-deploy after any change under `supabase/functions/strava/`; no other setup re
 | "Already connected to another MyFit user" | A Strava account can be linked to one MyFit user; disconnect it from the other one first. |
 
 ## Checks
+`npm run check` runs everything below. `node scripts/check-strava-bundle.mjs` runs the committed single-file bundle the way
+Deno would (stubbed `Deno` global): startup, missing-secret error, webhook validation, CORS, `waitUntil`.
 `node scripts/check-strava-sync.mjs` runs the real handler against an in-memory store and a fake Strava (31 checks: OAuth
 state, import and resume, refresh and revocation, rate limits, webhook events including forged ones, enrichment,
 disconnect, user isolation). `npx tsc -p supabase/functions/tsconfig.json` type-checks the function.
