@@ -44,7 +44,7 @@ export default function TodayPage() {
 
   return (
     <Page>
-      <div className="flex items-center justify-between">
+      <div className="flex min-h-11 items-center justify-between">
         <WeekPicker value={week} total={TOTAL_WEEKS} onChange={pickWeek} showTotal />
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" asChild aria-label="Plan">

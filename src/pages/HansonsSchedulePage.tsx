@@ -11,10 +11,10 @@ export default function HansonsSchedulePage() {
     <Page>
       <PageHeader
         title="汉森 · 2026 Tokyo"
-        subtitle={RUNNA_MAIN.footnote.relations[1]}
         onBack={() => navigate(-1)}
         actions={<Badge variant="secondary">参考</Badge>}
       />
+      <p className="text-sm text-muted-foreground">{RUNNA_MAIN.footnote.relations[1]}</p>
       <HansonsSchedule />
     </Page>
   );

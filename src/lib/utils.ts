@@ -8,7 +8,7 @@ import type { WorkoutType } from "@/types/workout";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text:    ["subheading", "heading", "title", "metric", "metric-lg", "display-sm", "display"],
+      text:    ["field", "subheading", "heading", "title", "metric", "metric-lg", "display-sm", "display"],
       radius:  ["card", "hero"],
       shadow:  ["raised", "float", "overlay"],
       spacing: ["gutter", "section", "stack", "band", "card", "card-sm", "page-y", "topbar", "topbar-clear", "nav", "nav-clear", "fab", "card-safe", "safe-top", "safe-bottom"],
