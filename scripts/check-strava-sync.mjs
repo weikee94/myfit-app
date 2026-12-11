@@ -27,7 +27,7 @@ try {
   const map = await server.ssrLoadModule('/supabase/functions/strava/mapping.ts');
   const stateMod = await server.ssrLoadModule('/supabase/functions/strava/state.ts');
 
-  const SECRET = 'client-secret';
+  const SECRET = 'a1b2c3d4e5'.repeat(4);   // 40 hex characters, like a real Strava client secret
   const NOW = Date.parse('2026-12-11T10:07:30Z');
   const ENV = {
     STRAVA_CLIENT_ID: '12345', STRAVA_CLIENT_SECRET: SECRET, STRAVA_VERIFY_TOKEN: 'verify-me',
@@ -337,11 +337,18 @@ try {
     const go = async (failure) => { t.strava.tokenFailure = failure; return t.call({ action: 'connect', code: 'code-A', state: await state(), scope: 'read,activity:read_all' }); };
     const creds = await go({ status: 401, body: { message: 'Authorization Error', errors: [{ resource: 'Application', field: '', code: 'invalid' }] } });
     assert.equal(creds.status, 500); assert.match(creds.body.error, /STRAVA_CLIENT_SECRET/); assert.match(creds.body.error, /credentials/);
+    assert.match(creds.body.error, /Access Token.*Refresh Token/, 'well-formed secrets: suspect the wrong value copied');
     const spent = await go({ status: 400, body: { message: 'Bad Request', errors: [{ resource: 'AuthorizationCode', field: 'code', code: 'invalid' }] } });
     assert.equal(spent.status, 400); assert.match(spent.body.error, /already used or has expired/);
     const other = await go({ status: 400, body: { message: 'Bad Request' } });
     assert.equal(other.status, 400); assert.match(other.body.error, /did not accept/);
     assert.equal(t.store.secrets.size, 0, 'nothing stored after any refusal');
+    const { credentialsAdvice } = await server.ssrLoadModule('/supabase/functions/strava/handler.ts');
+    const good = { STRAVA_CLIENT_ID: '123456', STRAVA_CLIENT_SECRET: 'a'.repeat(40) };
+    assert.match(credentialsAdvice({ ...good, STRAVA_CLIENT_SECRET: 'a'.repeat(38) }), /STRAVA_CLIENT_SECRET should be 40 letters and digits \(yours has 38\)/);
+    assert.match(credentialsAdvice({ ...good, STRAVA_CLIENT_ID: 'abc123' }), /STRAVA_CLIENT_ID should be digits only/);
+    assert.match(credentialsAdvice({ ...good, STRAVA_CLIENT_SECRET: `"${'a'.repeat(40)}"` }), /yours has 42/, 'quotes make it the wrong length');
+    assert.doesNotMatch(credentialsAdvice(good), /aaaa|123456/, 'values are never echoed');
     const { classifyRefusal } = await server.ssrLoadModule('/supabase/functions/strava/strava-api.ts');
     assert.equal(classifyRefusal('not json'), 'unknown'); assert.equal(classifyRefusal('{}'), 'unknown');
     assert.equal(classifyRefusal(JSON.stringify({ errors: [{ resource: 'RefreshToken' }] })), 'refresh');

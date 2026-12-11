@@ -26,6 +26,23 @@ const OVERLAP_SECONDS = 2 * 86_400;     // re-read the last two days so late-upl
 const TOKEN_SKEW_MS = 5 * 60_000;
 const CALLBACK_PATH = '/integrations/strava/callback';
 
+/**
+ * Strava rejected our client id / secret. Say which one looks wrong from its shape alone — lengths and
+ * character classes, never the values — because the commonest slip is pasting "Your Access Token" or
+ * "Your Refresh Token" (also 40 hex characters) from the same Strava page instead of the Client Secret.
+ */
+export function credentialsAdvice(env: Pick<Env, 'STRAVA_CLIENT_ID' | 'STRAVA_CLIENT_SECRET'>): string {
+  const id = env.STRAVA_CLIENT_ID;
+  const secret = env.STRAVA_CLIENT_SECRET;
+  const problems: string[] = [];
+  if (!/^\d+$/.test(id)) problems.push(`STRAVA_CLIENT_ID should be digits only (yours has ${id.length} characters, not all digits)`);
+  if (!/^[0-9a-f]{40}$/i.test(secret)) problems.push(`STRAVA_CLIENT_SECRET should be 40 letters and digits (yours has ${secret.length})`);
+  const advice = problems.length
+    ? `${problems.join('; ')}. Copy them again from strava.com/settings/api.`
+    : 'Both secrets are well-formed, so one is probably the wrong value: STRAVA_CLIENT_SECRET must be the "Client Secret" (not "Your Access Token" or "Your Refresh Token" lower on that page) of the same app as STRAVA_CLIENT_ID.';
+  return `Strava rejected this app's credentials. ${advice}`;
+}
+
 class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -194,9 +211,7 @@ export function createHandler(deps: Deps) {
         try { exchanged = await strava.exchangeCode(code); }
         catch (e) {
           if (!(e instanceof StravaUnauthorized)) throw e;
-          if (e.reason === 'credentials') {
-            throw new ApiError(500, "Strava rejected this app's credentials. Check the STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET function secrets (copy them again from strava.com/settings/api, with no spaces) and try again.");
-          }
+          if (e.reason === 'credentials') throw new ApiError(500, credentialsAdvice(env));
           if (e.reason === 'code') {
             throw new ApiError(400, "That Strava authorization was already used or has expired. Go back to Profile and tap Connect Strava again — don't refresh this page.");
           }

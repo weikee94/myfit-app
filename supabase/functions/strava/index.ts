@@ -10,8 +10,12 @@ import type { Env } from './types.ts';
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Response | Promise<Response>): void };
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
+// Secrets pasted into a dashboard often carry a trailing newline, spaces or wrapping quotes; strip them.
+export const clean = (raw: string | undefined): string | undefined =>
+  raw?.trim().replace(/^(["'`])(.*)\1$/s, '$2').trim();
+
 const get = (name: string): string => {
-  const value = Deno.env.get(name);
+  const value = clean(Deno.env.get(name));
   if (!value) throw new Error(`Missing function secret: ${name}`);
   return value;
 };
@@ -21,7 +25,7 @@ const env: Env = {
   STRAVA_CLIENT_SECRET: get('STRAVA_CLIENT_SECRET'),
   STRAVA_VERIFY_TOKEN: get('STRAVA_VERIFY_TOKEN'),
   SUPABASE_URL: get('SUPABASE_URL'),
-  ALLOWED_HOSTS: Deno.env.get('ALLOWED_HOSTS') ?? 'myfit-app-blue.vercel.app,localhost',
+  ALLOWED_HOSTS: clean(Deno.env.get('ALLOWED_HOSTS')) || 'myfit-app-blue.vercel.app,localhost',
 };
 
 Deno.serve(createHandler({

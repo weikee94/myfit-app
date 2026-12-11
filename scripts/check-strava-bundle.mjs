@@ -55,6 +55,15 @@ await check('answers Strava\'s webhook validation and rejects a wrong token', as
   assert.equal((await serve(new Request('https://x/?hub.mode=subscribe&hub.verify_token=nope&hub.challenge=abc'))).status, 403);
 });
 
+await check('secrets pasted with spaces, newlines or wrapping quotes are cleaned', async () => {
+  const messy = { ...SECRETS, STRAVA_VERIFY_TOKEN: ' "verify-me"\n', STRAVA_CLIENT_ID: "  '1'  ", ALLOWED_HOSTS: ' my.example.com \n' };
+  const serve = await start(messy);
+  const ok = await serve(new Request('https://x/?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=abc'));
+  assert.equal(ok.status, 200, 'the quoted, padded verify token still matches');
+  const pre = await serve(new Request('https://x/', { method: 'OPTIONS', headers: { Origin: 'https://my.example.com' } }));
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'https://my.example.com');
+});
+
 await check('app calls need a session; CORS allows the default hosts only', async () => {
   const serve = await start(SECRETS);
   const noJwt = await serve(new Request('https://x/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"sync"}' }));
