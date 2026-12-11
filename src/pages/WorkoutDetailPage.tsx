@@ -6,14 +6,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Stat } from "@/components/ui/stat";
 import { Page, PageHeader } from "@/components/layout/Page";
-import { useWorkout, useDeleteWorkout } from "@/hooks/useWorkouts";
-import { formatDate, formatDuration, sportLabel } from "@/lib/utils";
+import LapsTable from "@/components/activity/LapsTable";
+import RouteTrace from "@/components/run/RouteTrace";
+import { useWorkout, useDeleteWorkout, useWorkoutLaps } from "@/hooks/useWorkouts";
+import { avgPace, formatClock, formatPaceShort, workoutMinutes } from "@/lib/progressStats";
+import { routeSegments } from "@/lib/polyline";
+import { SOURCE_LABEL, formatDate, formatDuration, sportLabel } from "@/lib/utils";
 
 export default function WorkoutDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: workout, isLoading } = useWorkout(id!);
   const deleteWorkout = useDeleteWorkout();
+  const synced = !!workout && (workout.source ?? "manual") !== "manual";
+  const { data: laps = [] } = useWorkoutLaps(id!, synced);
 
   if (isLoading) return <LoadingState />;
   if (!workout)  return <EmptyState>Workout not found.</EmptyState>;
@@ -24,10 +30,16 @@ export default function WorkoutDetailPage() {
     navigate("/workouts");
   };
 
+  const minutes  = workoutMinutes(workout);
+  const pace     = workout.type === "run" ? avgPace(workout) : null;
+  const segments = routeSegments(workout.route_polyline);
+  const subtitle = [SOURCE_LABEL[workout.source ?? "manual"], workout.device_name].filter(Boolean).join(" · ");
+
   return (
     <Page>
       <PageHeader
         title={workout.name ?? sportLabel(workout.type)}
+        subtitle={subtitle || undefined}
         onBack={() => navigate(-1)}
         actions={<Badge variant={workout.type}>{sportLabel(workout.type)}</Badge>}
       />
@@ -35,13 +47,26 @@ export default function WorkoutDetailPage() {
       <Card>
         <CardContent className="grid grid-cols-2 gap-stack">
           <Stat label="Date">{formatDate(workout.date)}</Stat>
-          {workout.duration_minutes && <Stat label="Duration">{formatDuration(workout.duration_minutes)}</Stat>}
-          {workout.distance_km     && <Stat label="Distance">{workout.distance_km} km</Stat>}
-          {workout.avg_heart_rate  && <Stat label="Avg HR">{workout.avg_heart_rate} bpm</Stat>}
-          {workout.avg_power_watts && <Stat label="Avg Power">{workout.avg_power_watts} W</Stat>}
-          {workout.session_rpe     && <Stat label="RPE">{workout.session_rpe}/10</Stat>}
+          {minutes > 0 && <Stat label="Duration">{workout.moving_seconds != null ? formatClock(minutes) : formatDuration(Math.round(minutes))}</Stat>}
+          {!!workout.distance_km && <Stat label="Distance">{workout.distance_km} km</Stat>}
+          {!!pace && <Stat label="Avg pace">{formatPaceShort(pace)}</Stat>}
+          {workout.elevation_gain_m != null && <Stat label="Elevation">{Math.round(workout.elevation_gain_m)} m</Stat>}
+          {!!workout.avg_heart_rate && <Stat label="Avg HR">{workout.avg_heart_rate} bpm</Stat>}
+          {!!workout.max_heart_rate && <Stat label="Max HR">{workout.max_heart_rate} bpm</Stat>}
+          {!!workout.avg_power_watts && <Stat label="Avg Power">{workout.avg_power_watts} W</Stat>}
+          {!!workout.avg_cadence && <Stat label="Cadence">{Math.round(workout.avg_cadence)} {workout.type === "bike" ? "rpm" : "spm"}</Stat>}
+          {!!workout.calories && <Stat label="Calories">{workout.calories} kcal</Stat>}
+          {!!workout.session_rpe && <Stat label="RPE">{workout.session_rpe}/10</Stat>}
         </CardContent>
       </Card>
+
+      {segments.length > 0 && (
+        <div className="h-56 overflow-hidden rounded-card border bg-map-grid">
+          <RouteTrace segments={segments} />
+        </div>
+      )}
+
+      <LapsTable laps={laps} sport={workout.type} />
 
       {workout.notes && (
         <Card>

@@ -1,6 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CHART } from "@/lib/chartTheme";
+import { workoutMinutes } from "@/lib/progressStats";
 import { SPORT_STYLE } from "@/lib/utils";
 import type { Workout } from "@/types/workout";
 import { format, subWeeks, startOfWeek } from "date-fns";
@@ -18,7 +19,7 @@ function buildWeeklyData(workouts: Workout[]) {
     const key = format(startOfWeek(new Date(w.date)), "MMM d");
     if (weeks[key]) {
       if (w.type === "strength") weeks[key].strength += 1;
-      else weeks[key][w.type as "swim" | "bike" | "run"] += w.duration_minutes ?? 0;
+      else if (w.type !== "other") weeks[key][w.type] += workoutMinutes(w);
     }
   }
   return Object.values(weeks);

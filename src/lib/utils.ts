@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { format, formatDistanceToNow } from "date-fns";
-import type { WorkoutType } from "@/types/workout";
+import type { ActivitySource, WorkoutType } from "@/types/workout";
 
 // tailwind-merge needs to know our token names (tailwind.config.js) to resolve conflicts
 // such as `p-card` vs `p-0` or `text-title` vs `text-muted-foreground`.
@@ -52,10 +52,16 @@ export const SPORT_STYLE: Record<WorkoutType, { text: string; bar: string; cssVa
   bike:     { text: "text-bike",     bar: "bg-bike",     cssVar: "hsl(var(--bike))" },
   run:      { text: "text-run",      bar: "bg-run",      cssVar: "hsl(var(--run))" },
   strength: { text: "text-strength", bar: "bg-strength", cssVar: "hsl(var(--strength))" },
+  other:    { text: "text-other",    bar: "bg-other",    cssVar: "hsl(var(--other))" },
+};
+
+/** Where an activity came from, for the small caption on cards; hand-logged ones get none. */
+export const SOURCE_LABEL: Record<ActivitySource, string | null> = {
+  manual: null, strava: "Strava", garmin: "Garmin", fit_file: "File import",
 };
 
 const SPORT_LABEL: Record<WorkoutType, string> = {
-  swim: "Swim", bike: "Bike", run: "Run", strength: "Strength",
+  swim: "Swim", bike: "Bike", run: "Run", strength: "Strength", other: "Other",
 };
 
 export function sportLabel(type: WorkoutType): string {

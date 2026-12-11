@@ -31,10 +31,15 @@ export interface ExerciseRow {
   created_at: string;
 }
 
+/** The four sports MyFit tracks; anything else a provider sends is "other". */
+export type SportType      = "swim" | "bike" | "run" | "strength";
+export type WorkoutType    = SportType | "other";
+export type ActivitySource = "manual" | "strava" | "garmin" | "fit_file";
+
 export interface WorkoutRow {
   id: string;
   user_id: string;
-  type: "swim" | "bike" | "run" | "strength";
+  type: WorkoutType;
   name: string | null;
   date: string;
   duration_minutes: number | null;
@@ -49,6 +54,59 @@ export interface WorkoutRow {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+  // ── Synced / imported activities (migration 011). Optional: absent until it has been applied. ──
+  source?: ActivitySource;
+  external_id?: string | null;
+  sport_type?: string | null;
+  device_name?: string | null;
+  moving_seconds?: number | null;
+  elapsed_seconds?: number | null;
+  elevation_gain_m?: number | null;
+  max_heart_rate?: number | null;
+  avg_cadence?: number | null;
+  max_power_watts?: number | null;
+  normalized_power_watts?: number | null;
+  calories?: number | null;
+  route_polyline?: string | null;
+  has_streams?: boolean;
+  synced_at?: string | null;
+}
+
+/** Per-sample streams: parallel arrays indexed by sample. Any array can be null (no HR strap, indoor …). */
+export interface WorkoutStreamRow {
+  workout_id: string;
+  user_id: string;
+  sample_count: number;
+  time_s: number[] | null;
+  distance_m: number[] | null;
+  speed_ms: number[] | null;
+  altitude_m: number[] | null;
+  heart_rate: number[] | null;
+  cadence: number[] | null;
+  power_watts: number[] | null;
+  temperature_c: number[] | null;
+  lat: number[] | null;
+  lng: number[] | null;
+}
+
+/** A device lap ("lap") or an automatic per-km split ("split"). */
+export interface WorkoutLapRow {
+  id: string;
+  workout_id: string;
+  user_id: string;
+  kind: "lap" | "split";
+  lap_index: number;
+  name: string | null;
+  start_offset_s: number | null;
+  elapsed_seconds: number | null;
+  moving_seconds: number | null;
+  distance_m: number | null;
+  avg_speed_ms: number | null;
+  avg_heart_rate: number | null;
+  max_heart_rate: number | null;
+  avg_cadence: number | null;
+  avg_power_watts: number | null;
+  elevation_gain_m: number | null;
 }
 
 export interface WorkoutExerciseRow {
@@ -121,7 +179,7 @@ export interface ExerciseInsert {
 
 export interface WorkoutInsert {
   user_id: string;
-  type: "swim" | "bike" | "run" | "strength";
+  type: WorkoutType;
   date: string;
   name?: string | null;
   duration_minutes?: number | null;
@@ -134,6 +192,21 @@ export interface WorkoutInsert {
   completed?: boolean;
   started_at?: string | null;
   completed_at?: string | null;
+  source?: ActivitySource;
+  external_id?: string | null;
+  sport_type?: string | null;
+  device_name?: string | null;
+  moving_seconds?: number | null;
+  elapsed_seconds?: number | null;
+  elevation_gain_m?: number | null;
+  max_heart_rate?: number | null;
+  avg_cadence?: number | null;
+  max_power_watts?: number | null;
+  normalized_power_watts?: number | null;
+  calories?: number | null;
+  route_polyline?: string | null;
+  has_streams?: boolean;
+  synced_at?: string | null;
 }
 
 export interface WorkoutExerciseInsert {

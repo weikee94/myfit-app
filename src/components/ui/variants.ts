@@ -42,6 +42,7 @@ export const badgeVariants = cva(
         bike:        "border-transparent bg-bike/15 text-bike",
         run:         "border-transparent bg-run/15 text-run",
         strength:    "border-transparent bg-strength/15 text-strength",
+        other:       "border-transparent bg-other/15 text-other",
       },
     },
     defaultVariants: { variant: "default" },

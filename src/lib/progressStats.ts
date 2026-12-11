@@ -3,7 +3,7 @@ import {
   endOfMonth, endOfWeek, endOfYear, format, isAfter, isBefore, parseISO, startOfDay, startOfMonth, startOfWeek,
   startOfYear,
 } from "date-fns";
-import type { Workout, WorkoutType } from "@/types/workout";
+import type { SportType, Workout, WorkoutType } from "@/types/workout";
 
 // Pure helpers behind the Progress page (period totals, trend chart, records, achievements).
 // `date` is a plain yyyy-MM-dd column, so it's parsed with parseISO to stay in local time.
@@ -17,6 +17,15 @@ export function workoutDate(w: Workout): Date {
   return parseISO(w.date);
 }
 
+/** Moving time in seconds: exact for synced activities, whole minutes for hand-logged ones. */
+export function workoutSeconds(w: Workout): number {
+  return w.moving_seconds ?? (w.duration_minutes ?? 0) * 60;
+}
+
+export function workoutMinutes(w: Workout): number {
+  return workoutSeconds(w) / 60;
+}
+
 export function filterBySport(workouts: Workout[], sport: SportFilter): Workout[] {
   return sport === "all" ? workouts : workouts.filter((w) => w.type === sport);
 }
@@ -27,7 +36,7 @@ export function totals(workouts: Workout[]): Totals {
   return workouts.reduce<Totals>(
     (t, w) => ({
       distanceKm: t.distanceKm + (w.distance_km ?? 0),
-      minutes:    t.minutes + (w.duration_minutes ?? 0),
+      minutes:    t.minutes + workoutMinutes(w),
       count:      t.count + 1,
     }),
     { distanceKm: 0, minutes: 0, count: 0 },
@@ -142,7 +151,8 @@ export interface PersonalRecord {
 
 function paceSecPerKm(w: Workout): number | null {
   if (w.avg_pace_sec_per_km) return w.avg_pace_sec_per_km;
-  if (w.duration_minutes && w.distance_km) return (w.duration_minutes * 60) / w.distance_km;
+  const seconds = workoutSeconds(w);
+  if (seconds && w.distance_km) return seconds / w.distance_km;
   return null;
 }
 
@@ -173,12 +183,12 @@ export interface Achievement {
   title:  string;
   badge:  string;
   tone:   AchievementTone;
-  icon:   WorkoutType;
+  icon:   SportType;
   date:   string | null;   // null = not yet earned
 }
 
 interface Series {
-  id: string; tone: AchievementTone; icon: WorkoutType; noun: string;
+  id: string; tone: AchievementTone; icon: SportType; noun: string;
   tiers: number[]; workouts: Workout[];
 }
 
@@ -188,7 +198,7 @@ interface Series {
  */
 export function achievements(all: Workout[]): Achievement[] {
   const asc = [...all].sort((a, b) => a.date.localeCompare(b.date));
-  const byType = (t: WorkoutType) => asc.filter((w) => w.type === t);
+  const byType = (t: SportType) => asc.filter((w) => w.type === t);
 
   const series: Series[] = [
     { id: "strength", tone: "strength", icon: "strength", noun: "sessions", tiers: [10, 25, 50, 100, 250], workouts: byType("strength") },

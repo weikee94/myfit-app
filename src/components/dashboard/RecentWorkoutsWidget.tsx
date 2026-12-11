@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/state";
+import { workoutMinutes } from "@/lib/progressStats";
 import { formatDate, formatDuration, sportLabel } from "@/lib/utils";
 import type { Workout } from "@/types/workout";
 
@@ -24,7 +25,7 @@ export default function RecentWorkoutsWidget({ workouts }: { workouts: Workout[]
             <div>
               <p className="text-sm font-medium">{w.name ?? sportLabel(w.type)}</p>
               <p className="text-xs text-muted-foreground">
-                {formatDate(w.date)}{w.duration_minutes ? ` · ${formatDuration(w.duration_minutes)}` : ""}
+                {formatDate(w.date)}{workoutMinutes(w) ? ` · ${formatDuration(Math.round(workoutMinutes(w)))}` : ""}
               </p>
             </div>
             <Badge variant={w.type}>{sportLabel(w.type)}</Badge>

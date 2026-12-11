@@ -1,6 +1,7 @@
-import type { WorkoutRow, WorkoutInsert, WorkoutExerciseRow, WorkoutSetRow, ExerciseRow } from "./database";
+import type { WorkoutRow, WorkoutInsert, WorkoutExerciseRow, WorkoutSetRow, ExerciseRow, WorkoutStreamRow, WorkoutLapRow } from "./database";
 
-export type WorkoutType      = "swim" | "bike" | "run" | "strength";
+export type { WorkoutType, SportType, ActivitySource } from "./database";
+export type { WorkoutStreamRow, WorkoutLapRow };
 export type Workout          = WorkoutRow;
 export type { WorkoutInsert };
 export type WorkoutExercise  = WorkoutExerciseRow;

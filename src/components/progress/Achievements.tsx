@@ -4,9 +4,9 @@ import { MedalItem, MedalRow } from "./MedalRow";
 import { Section } from "@/components/layout/Section";
 import { cn, formatDate } from "@/lib/utils";
 import type { Achievement } from "@/lib/progressStats";
-import type { WorkoutType } from "@/types/workout";
+import type { SportType } from "@/types/workout";
 
-const ICON: Record<WorkoutType, typeof Bike> = { strength: Dumbbell, run: Footprints, bike: Bike, swim: Waves };
+const ICON: Record<SportType, typeof Bike> = { strength: Dumbbell, run: Footprints, bike: Bike, swim: Waves };
 
 export default function Achievements({ items }: { items: Achievement[] }) {
   return (

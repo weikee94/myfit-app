@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import type { WorkoutRow, WorkoutInsert } from "@/types/database";
+import type { WorkoutRow, WorkoutInsert, WorkoutLapRow, WorkoutStreamRow } from "@/types/database";
 import type { WorkoutWithExercises } from "@/types/workout";
 import type { ActiveExercise } from "@/store/workoutSessionStore";
 
@@ -113,4 +113,29 @@ export async function fetchWeekWorkouts(): Promise<WorkoutRow[]> {
     .order("date", { ascending: false });
   if (error) throw error;
   return data as WorkoutRow[];
+}
+
+// ── Laps & streams of synced / imported activities (tables from migration 011) ─────────────────
+
+/** Device laps, or per-km splits when the device recorded no laps. */
+export async function fetchWorkoutLaps(workoutId: string): Promise<WorkoutLapRow[]> {
+  const { data, error } = await supabase
+    .from("workout_laps")
+    .select("*")
+    .eq("workout_id", workoutId)
+    .order("kind")                 // 'lap' sorts before 'split'
+    .order("lap_index");
+  if (error) throw error;
+  return data as WorkoutLapRow[];
+}
+
+/** Per-sample streams (heart rate, pace, power, altitude, GPS …), or null when none were stored. */
+export async function fetchWorkoutStreams(workoutId: string): Promise<WorkoutStreamRow | null> {
+  const { data, error } = await supabase
+    .from("workout_streams")
+    .select("*")
+    .eq("workout_id", workoutId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as WorkoutStreamRow | null;
 }

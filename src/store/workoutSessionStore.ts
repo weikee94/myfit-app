@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { WorkoutType } from "@/types/workout";
+import type { SportType } from "@/types/workout";
 
 export interface ActiveSet {
   set_number: number;
@@ -23,12 +23,12 @@ export interface ActiveExercise {
 
 interface WorkoutSessionState {
   workoutId: string | null;
-  workoutType: WorkoutType | null;
+  workoutType: SportType | null;
   startedAt: string | null;
   exercises: ActiveExercise[];
   isActive: boolean;
 
-  startSession: (workoutId: string, type: WorkoutType) => void;
+  startSession: (workoutId: string, type: SportType) => void;
   addExercise: (exercise: { id: string; name: string; demo_url?: string | null; demo_type?: "youtube" | "gif" | "image" | null }) => void;
   removeExercise: (exerciseId: string) => void;
   addSet: (exerciseId: string) => void;
