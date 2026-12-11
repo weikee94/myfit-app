@@ -21,7 +21,7 @@ interface PageHeaderProps {
 /** The title row every page starts with (the top bar only carries the brand and navigation). */
 export function PageHeader({ title, subtitle, onBack, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex items-center gap-2", className)}>
+    <header className={cn("flex min-h-11 items-center gap-2", className)}>
       {onBack && (
         <Button variant="ghost" size="icon" className="-ml-2 shrink-0" onClick={onBack} aria-label="Back">
           <ArrowLeft className="h-5 w-5" />

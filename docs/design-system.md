@@ -29,20 +29,21 @@ Charts and SVG take colours as `hsl(var(--token))`; shared recharts props are in
 `rounded-card` — cards, panels, list rows · `rounded-hero` — hero banners and bottom sheets · `rounded-full` — pills, avatars.
 Other radius steps do not exist.
 
-### Type
-Body: `text-xs` (caption) · `text-sm` (default UI) · `text-base`.
-Roles (weight included): `text-subheading` emphasised line · `text-heading` section / card title · `text-title` page title ·
-`text-metric` stat value · `text-metric-lg` big stat · `text-display-sm` / `text-display` live-run numbers.
+### Type (mobile-first; phone is the primary target, desktop reuses the same compact scale)
+Body: `text-xs` 12px (caption) · `text-sm` 13px (secondary / default UI) · `text-base` 15px (primary body) ·
+`text-field` 16px — form fields only (smaller makes iOS zoom the page on focus).
+Roles (weight included): `text-subheading` 16 · `text-heading` 18 section / card title · `text-title` 24 page title ·
+`text-metric` 18 stat value · `text-metric-lg` 22 big stat · `text-display-sm` 32 / `text-display` 60 live-run numbers.
 `.eyebrow` = small uppercase label. Use `font-medium` / `font-semibold` for emphasis inside body text; no `font-bold`.
 
 ### Spacing
 | Token | Value | Use |
 |---|---|---|
 | `gutter` | 1rem | horizontal page padding (`px-gutter`, `-mx-gutter` for bleeds) |
-| `section` | 1.5rem | between sections on a page (`<Page>` does this) |
+| `section` | 1.25rem | between sections on a page (`<Page>` does this) |
 | `stack` | 0.75rem | between sibling cards / rows / form fields |
-| `band` | 2rem | around a full-bleed divider (`<SectionStack>`) |
-| `card` / `card-sm` | 1.25rem / 0.75rem | padding inside a card / compact row |
+| `band` | 1.5rem | around a full-bleed divider (`<SectionStack>`) |
+| `card` / `card-sm` | 1rem / 0.75rem | padding inside a card / compact row |
 | `nav-clear`, `fab`, `topbar-clear`, `safe-*` | derived | space for the tab bar, floating buttons, sticky header, notches |
 
 Inside a component the plain Tailwind scale (`gap-1.5`, `px-3` …) is fine for micro-spacing (icon ↔ label).
@@ -57,7 +58,7 @@ Cards are flat (border only). `shadow-raised` (active segment), `shadow-float` (
 | Page root | `<Page>` + `<PageHeader title onBack actions />` (`components/layout/Page.tsx`) — the top bar only carries brand + nav |
 | Titled block | `<Section title description to action>` · divided by grey bands: `<SectionStack>` |
 | Surface | `<Card>` (`interactive`, `selected`, `asChild`) · `cardVariants()` for Link / `<details>` · `<AccentBar>` for the coloured edge |
-| Buttons | `<Button variant size>` — `lg` pill CTA, `xl` run-tracker size · pinned CTAs in `<FloatingActions>` |
+| Buttons | `<Button variant size>` — `lg` (48px) pill CTA, `xl` (56px) run-tracker size · pinned CTAs in `<FloatingActions>` |
 | Filters / options | `<Chip active>` · native pickers `<Select>` |
 | Tabs | `<Tabs>` + `<TabsList variant="underline" | "pill">` (underline: ≤3 page-level tabs) |
 | Dialog / bottom sheet | `<Dialog>` + `<DialogContent variant="center" | "sheet">` |

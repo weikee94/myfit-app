@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
 // Sizes: default/sm/icon are for forms and toolbars; lg is the pill call-to-action at the bottom of
 // a screen; xl is the thumb-sized control of the live run tracker.
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 md:text-sm",
   {
     variants: {
       variant: {
@@ -20,8 +20,8 @@ export const buttonVariants = cva(
       size: {
         default: "h-11 px-4 py-2 md:h-9",
         sm:      "h-8 px-3 text-xs",
-        lg:      "h-14 rounded-full px-8 text-subheading",
-        xl:      "h-16 rounded-full px-8 text-heading",
+        lg:      "h-12 rounded-full px-8 text-subheading",
+        xl:      "h-14 rounded-full px-8 text-heading",
         icon:    "h-11 w-11 md:h-9 md:w-9",
       },
     },
