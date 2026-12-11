@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -29,7 +30,7 @@ interface Props {
 export default function EnduranceWorkoutForm({ type, onSubmit, isLoading }: Props) {
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { date: new Date().toISOString().split("T")[0] },
+    defaultValues: { date: format(new Date(), "yyyy-MM-dd") },
   });
 
   const handleValid = (d: FormData) =>
@@ -48,8 +49,8 @@ export default function EnduranceWorkoutForm({ type, onSubmit, isLoading }: Prop
     });
 
   return (
-    <form onSubmit={handleSubmit(handleValid)} className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4">
+    <form onSubmit={handleSubmit(handleValid)} className="flex flex-col gap-stack">
+      <div className="grid grid-cols-2 gap-stack">
         <div className="flex flex-col gap-1.5">
           <Label>Date</Label>
           <Input type="date" {...register("date")} />
@@ -61,7 +62,7 @@ export default function EnduranceWorkoutForm({ type, onSubmit, isLoading }: Prop
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-stack">
         <div className="flex flex-col gap-1.5">
           <Label>Distance (km)</Label>
           <Input type="number" step="0.01" placeholder="10" {...register("distance_km", { valueAsNumber: true })} />
@@ -86,7 +87,7 @@ export default function EnduranceWorkoutForm({ type, onSubmit, isLoading }: Prop
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-stack">
         <div className="flex flex-col gap-1.5">
           <Label>Session RPE (1–10)</Label>
           <Input type="number" min={1} max={10} placeholder="7" {...register("session_rpe", { valueAsNumber: true })} />

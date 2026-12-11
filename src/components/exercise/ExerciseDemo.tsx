@@ -12,7 +12,7 @@ function toYouTubeEmbed(url: string): string {
 export default function ExerciseDemo({ demoUrl, demoType, title }: Props) {
   if (demoType === "youtube") {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-video w-full overflow-hidden rounded-card bg-muted">
         <iframe
           src={toYouTubeEmbed(demoUrl)}
           title={title}
@@ -26,7 +26,7 @@ export default function ExerciseDemo({ demoUrl, demoType, title }: Props) {
   }
 
   return (
-    <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
+    <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-card bg-muted">
       <img
         src={demoUrl}
         alt={title}

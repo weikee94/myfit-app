@@ -1,5 +1,7 @@
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { SET_GRID } from "./setGrid";
 import { cn } from "@/lib/utils";
 import type { ActiveSet } from "@/store/workoutSessionStore";
 
@@ -17,28 +19,20 @@ function NumInput({ value, placeholder, onChange, className }: {
   value?: number; placeholder?: string; onChange: (v: number | undefined) => void; className?: string;
 }) {
   return (
-    <input
+    <Input
       type="number"
       inputMode="decimal"
       value={value ?? ""}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))}
-      className={cn(
-        "h-11 min-w-0 w-full rounded-md border border-input bg-transparent px-2 py-1 text-center text-base tabular-nums md:text-sm",
-        "focus:outline-none focus:ring-1 focus:ring-ring",
-        className
-      )}
+      className={cn("h-11 min-w-0 px-2 text-center tabular-nums", className)}
     />
   );
 }
 
 export default function SetRow({ setNumber, set, suggestedWeight, targetReps, onChange, onDelete, editing = false }: Props) {
-
   return (
-    <div className={cn(
-      "grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-1.5 rounded-lg px-1 py-1.5 transition-colors",
-      set.completed && "bg-muted/50"
-    )}>
+    <div className={cn(SET_GRID, "items-center rounded-lg px-1 py-1.5 transition-colors", set.completed && "bg-muted/50")}>
       <span className="text-center text-sm font-medium text-muted-foreground">{setNumber}</span>
 
       <NumInput
@@ -55,16 +49,15 @@ export default function SetRow({ setNumber, set, suggestedWeight, targetReps, on
         value={set.rpe}
         placeholder="RPE"
         onChange={(v) => onChange({ rpe: v })}
-        className="cursor-pointer"
       />
 
       <Button
         size="icon"
         variant="ghost"
-        className="h-11 w-11" aria-label={`切换第 ${setNumber} 组完成状态`} aria-pressed={set.completed}
+        aria-label={`切换第 ${setNumber} 组完成状态`} aria-pressed={set.completed}
         onClick={() => onChange({ completed: !set.completed })}
       >
-        <Check className={cn("h-4 w-4", set.completed ? "text-green-500" : "text-muted-foreground")} />
+        <Check className={cn("h-4 w-4", set.completed ? "text-success" : "text-muted-foreground")} />
       </Button>
       {editing && (
         <Button size="sm" variant="ghost" className="col-span-full h-11 justify-start text-destructive" onClick={onDelete} aria-label={`删除第 ${setNumber} 组`}>

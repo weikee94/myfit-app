@@ -1,5 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import HansonsNotes from "@/components/plan/HansonsNotes";
+import { Select } from "@/components/ui/select";
+import { StatTile } from "@/components/ui/stat";
 import { cn } from "@/lib/utils";
 import { usePaceGoal } from "@/store/paceGoalStore";
 import {
@@ -18,7 +20,6 @@ const GROUPS: { title: string; unit: string; keys: HansonsPaceKey[] }[] = [
   { title: "间歇",              unit: "每趟用时", keys: ["m1600", "m1200", "m1000", "m800", "m600", "m400"] },
 ];
 
-const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 export default function HansonsPaceChart() {
   const goal    = usePaceGoal((s) => s.goal);
@@ -30,25 +31,21 @@ export default function HansonsPaceChart() {
     HANSONS_PACE_ROWS.find((r) => r.goal === DEFAULT_PACE_GOAL)!;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-stack">
       <Card>
-        <CardContent className="flex flex-col gap-4 p-4">
+        <CardContent className="flex flex-col gap-stack">
           <div>
-            <p className={SECTION_LABEL}>汉森课表配速表</p>
+            <p className="eyebrow">汉森课表配速表</p>
             <p className="mt-1 text-sm text-muted-foreground">选择全马目标时间，下方配速随之更新。</p>
           </div>
 
           <label className="flex items-center gap-3 text-sm font-medium">
             <span className="shrink-0">全马目标</span>
-            <select
-              value={selected.goal}
-              onChange={(e) => setGoal(e.target.value)}
-              className="h-9 flex-1 rounded-md border border-input bg-transparent px-3 text-base tabular-nums shadow-sm md:text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
+            <Select value={selected.goal} onChange={(e) => setGoal(e.target.value)} className="flex-1 tabular-nums">
               {HANSONS_PACE_ROWS.map((r) => (
                 <option key={r.goal} value={r.goal}>{r.goal}</option>
               ))}
-            </select>
+            </Select>
           </label>
 
           {GROUPS.map((group) => (
@@ -58,10 +55,7 @@ export default function HansonsPaceChart() {
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {group.keys.map((key) => (
-                  <div key={key} className="rounded-lg bg-muted/60 px-2.5 py-2">
-                    <p className="text-xs text-muted-foreground">{HANSONS_PACE_LABELS[key]}</p>
-                    <p className="font-semibold tabular-nums">{selected[key]}</p>
-                  </div>
+                  <StatTile key={key} label={HANSONS_PACE_LABELS[key]}>{selected[key]}</StatTile>
                 ))}
               </div>
             </div>
@@ -72,8 +66,8 @@ export default function HansonsPaceChart() {
       <HansonsNotes />
 
       <Card>
-        <CardContent className="p-4">
-          <p className={cn(SECTION_LABEL, "mb-2")}>全部目标</p>
+        <CardContent>
+          <p className="eyebrow mb-2">全部目标</p>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm tabular-nums">
               <thead>

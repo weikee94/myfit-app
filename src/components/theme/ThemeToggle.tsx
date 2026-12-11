@@ -50,7 +50,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
               onClick={() => setTheme(value)}
               className={cn(
                 "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                active && "bg-background text-foreground shadow-sm"
+                active && "bg-background text-foreground shadow-raised"
               )}
             >
               <Icon className="h-4 w-4" />

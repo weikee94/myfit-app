@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { format } from "date-fns";
-import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccentBar } from "@/components/ui/card";
+import { cardVariants } from "@/components/ui/variants";
+import FloatingActions from "@/components/layout/FloatingActions";
+import { Page, PageHeader } from "@/components/layout/Page";
+import WeekPicker from "@/components/runna-plan/WeekPicker";
 import WeekProgress from "@/components/runna-plan/WeekProgress";
 import { ChangeLine, DayExtras, MarkBadges } from "@/components/plan/RunnaDayDetail";
 import { useAllCompletedWorkouts } from "@/hooks/useWorkouts";
@@ -20,13 +25,13 @@ function SessionCard({ s, open }: { s: PlanSession; open: boolean }) {
   const extras = s.type !== "strength" && (runnaDayHasExtras(s.day) || s.day.change || s.day.marks?.length);
 
   return (
-    <details id={s.id} open={open} className="group scroll-mt-20 overflow-hidden rounded-3xl border bg-card shadow-sm">
+    <details id={s.id} open={open} className={cn(cardVariants(), "group scroll-mt-topbar-clear overflow-hidden")}>
       <summary className="flex cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-        <span className="w-2.5 shrink-0" style={{ background: meta.gradient }} />
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-5">
+        <AccentBar className={meta.gradient} />
+        <div className="flex min-w-0 flex-1 flex-col gap-stack p-card">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-2xl font-bold leading-tight">{s.km && s.type !== "easy" ? `${s.km}km ` : ""}{s.title}</p>
+              <p className="text-heading">{s.km && s.type !== "easy" ? `${s.km}km ` : ""}{s.title}</p>
               <p className="text-muted-foreground">{format(s.date, "EEEE, MMM d")}{duration && ` · ${duration}`}</p>
             </div>
             <span className={cn(
@@ -43,7 +48,7 @@ function SessionCard({ s, open }: { s: PlanSession; open: boolean }) {
         </div>
       </summary>
       {(extras || strengthFix) && (
-        <div className="flex flex-col gap-3 border-t p-5">
+        <div className="flex flex-col gap-stack border-t p-card">
           {strengthFix && (
             <Link to={`/plan/${s.week}`} className="font-medium text-strength underline-offset-2 hover:underline">
               See this week's strength changes →
@@ -77,40 +82,36 @@ export default function PlanWeekDetailPage() {
   const actual = RUNNA_MAIN.actuals.find((a) => a.week === n);
 
   return (
-    <div className="flex flex-col gap-5 pb-20">
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/plan")} aria-label="Back to plan"><ArrowLeft className="h-5 w-5" /></Button>
-        <Button variant="ghost" size="icon" disabled={n === 1} onClick={() => go(n - 1)} aria-label="Previous week"><ChevronLeft className="h-5 w-5" /></Button>
-        <label className="relative flex-1 text-center">
-          <span className="sr-only">Week</span>
-          <select
-            value={n}
-            onChange={(e) => go(Number(e.target.value))}
-            className="appearance-none bg-transparent pr-6 text-center text-2xl font-bold focus:outline-none"
-          >
-            {weeks.map((w) => <option key={w.week} value={w.week}>Week {w.week}</option>)}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-[calc(50%-4.5rem)] top-1/2 h-5 w-5 -translate-y-1/2" />
-        </label>
-        <Button variant="ghost" size="icon" disabled={n === TOTAL_WEEKS} onClick={() => go(n + 1)} aria-label="Next week"><ChevronRight className="h-5 w-5" /></Button>
-      </div>
+    <Page>
+      <PageHeader
+        onBack={() => navigate("/plan")}
+        title={<WeekPicker value={n} total={TOTAL_WEEKS} onChange={go} />}
+        actions={
+          <>
+            <Button variant="ghost" size="icon" disabled={n === 1} onClick={() => go(n - 1)} aria-label="Previous week"><ChevronLeft className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" disabled={n === TOTAL_WEEKS} onClick={() => go(n + 1)} aria-label="Next week"><ChevronRight className="h-5 w-5" /></Button>
+          </>
+        }
+      />
 
       <WeekProgress week={week} />
 
       {!week.hasSchedule && (
-        <div className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+        <div className="rounded-card border border-dashed p-card text-sm text-muted-foreground">
           <p>The day-by-day schedule for this week wasn't transcribed{week.sessions.length > 0 ? " in full" : ""}.</p>
           {actual && <p className="mt-1">Logged: {actual.records}</p>}
         </div>
       )}
 
-      {week.sessions.map((s) => <SessionCard key={s.id} s={s} open={s.id === openId} />)}
+      <div className="flex flex-col gap-stack">
+        {week.sessions.map((s) => <SessionCard key={s.id} s={s} open={s.id === openId} />)}
+      </div>
 
       {n !== current && (
-        <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-2xl px-4 md:bottom-6">
-          <Button className="h-14 w-full rounded-full text-lg" onClick={() => go(current)}>Go to current week</Button>
-        </div>
+        <FloatingActions>
+          <Button size="lg" className="shadow-float" onClick={() => go(current)}>Go to current week</Button>
+        </FloatingActions>
       )}
-    </div>
+    </Page>
   );
 }

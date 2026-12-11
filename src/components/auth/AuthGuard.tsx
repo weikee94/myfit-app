@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import { Spinner } from "@/components/ui/state";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -7,7 +8,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <Spinner className="h-8 w-8" />
       </div>
     );
   }

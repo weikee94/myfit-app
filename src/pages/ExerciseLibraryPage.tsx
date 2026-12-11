@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { Page, PageHeader } from "@/components/layout/Page";
 import ExerciseCard from "@/components/exercise/ExerciseCard";
 import ExerciseFilterBar from "@/components/exercise/ExerciseFilterBar";
 import { useExercises } from "@/hooks/useExercises";
@@ -19,8 +21,8 @@ export default function ExerciseLibraryPage() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-bold">Exercise Library</h2>
+    <Page>
+      <PageHeader title="Exercise Library" />
       <ExerciseFilterBar
         category={category}
         onCategory={(c) => { setCategory(c); setLimit(PAGE_SIZE); }}
@@ -29,13 +31,11 @@ export default function ExerciseLibraryPage() {
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <LoadingState />
       ) : filtered.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">No exercises found.</p>
+        <EmptyState>No exercises found.</EmptyState>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-stack">
           {filtered.slice(0, limit).map((ex) => (
             <ExerciseCard key={ex.id} exercise={ex} showBenefit />
           ))}
@@ -46,6 +46,6 @@ export default function ExerciseLibraryPage() {
           )}
         </div>
       )}
-    </div>
+    </Page>
   );
 }

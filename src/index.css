@@ -4,9 +4,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens — the single source of truth for the whole app.
+ *
+ * Colours are HSL triplets (no hsl()) so Tailwind can add alpha: `bg-run/15`.
+ * tailwind.config.js maps every token below to a utility; components must use those
+ * utilities (`bg-live`, `rounded-card`, `p-card`, `text-heading` …) and never raw
+ * hex / palette colours / arbitrary px values. ESLint enforces this (see eslint.config.js)
+ * and docs/design-system.md explains the roles.
+ */
 @layer base {
   :root {
     color-scheme: light;
+
+    /* Surfaces & text */
     --background: 0 0% 98%;
     --foreground: 0 0% 7%;
     --card: 0 0% 100%;
@@ -21,19 +32,80 @@
     --muted-foreground: 0 0% 42%;
     --accent: 0 0% 95%;
     --accent-foreground: 0 0% 9%;
+    --ring: 0 0% 3.9%;
+    --overlay: 0 0% 0%;                 /* scrim behind dialogs: bg-overlay/80 */
+    --hero-foreground: 0 0% 100%;       /* text & chips on saturated gradient surfaces */
+    --photo: 0 0% 100%;                 /* backdrop for exercise photos (they ship on white) */
+
+    /* Status */
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 98%;
-    --ring: 0 0% 3.9%;
+    --success: 142 72% 33%;
+    --warning: 38 92% 40%;
+    --info: 221 83% 53%;
+
+    /* Sports */
     --swim: 200 98% 39%;
     --bike: 32 95% 40%;
     --run: 142 72% 33%;
     --strength: 271 81% 50%;
+
+    /* Training-plan session types: solid colour + gradient stops (see runnaPlan.ts) */
+    --plan-easy: 84 81% 44%;       --plan-easy-from: 85 85% 35%;       --plan-easy-to: 48 96% 53%;
+    --plan-intervals: 0 84% 60%;   --plan-intervals-from: 0 72% 51%;   --plan-intervals-to: 25 95% 53%;
+    --plan-tempo: 38 92% 50%;      --plan-tempo-from: 25 95% 53%;      --plan-tempo-to: 48 96% 53%;
+    --plan-hills: 142 72% 29%;     --plan-hills-from: 144 61% 20%;     --plan-hills-to: 142 69% 58%;
+    --plan-long: 258 90% 66%;      --plan-long-from: 271 91% 65%;      --plan-long-to: 263 70% 50%;
+    --plan-race: 0 72% 51%;        --plan-race-from: 0 63% 31%;        --plan-race-to: 0 84% 60%;
+    --plan-strength: 221 83% 53%;  --plan-strength-from: 217 91% 60%;  --plan-strength-to: 224 64% 33%;
+
+    /* Live run tracker */
+    --live: 85 85% 35%;
+    --live-foreground: 0 0% 100%;
+    --paused: 50 98% 64%;
+    --paused-foreground: 0 0% 7%;
+    --finish: 15 83% 79%;
+    --finish-fill: 14 82% 65%;
+    --finish-foreground: 0 0% 7%;
+    --route: 14 81% 54%;
+
+    /* Medals */
+    --medal-gold: 44 66% 50%;
+    --medal-ink-from: 0 0% 7%;
+    --medal-ink-to: 0 0% 0%;
+
+    /* Exercise figures */
     --athlete-far: 271 22% 58%;
     --athlete-stage: 271 45% 97%;
     --athlete-body: 260 32% 78%;
     --athlete-light: 260 45% 89%;
     --athlete-shade: 260 23% 59%;
-    --radius: 0.5rem;
+    --athlete-muscle: 5 84% 69%;
+    --athlete-muscle-dark: 3 63% 61%;
+    --athlete-muscle-light: 9 100% 76%;
+
+    /* Shape */
+    --radius: 0.5rem;               /* controls: buttons, inputs, badges (md = -2px, sm = -4px) */
+    --radius-card: 1rem;            /* cards, panels, list rows */
+    --radius-hero: 1.5rem;          /* hero banners, bottom sheets */
+
+    /* Layout rhythm */
+    --page-gutter: 1rem;            /* horizontal page padding */
+    --page-pad-y: 1.5rem;           /* vertical page padding */
+    --section-gap: 1.5rem;          /* between sections on a page */
+    --stack-gap: 0.75rem;           /* between sibling cards / rows */
+    --band-gap: 2rem;               /* above & below a full-bleed section divider */
+    --card-pad: 1.25rem;            /* inside a card */
+    --card-pad-sm: 0.75rem;         /* inside a compact card / list row */
+    --page-max: 42rem;              /* content column */
+    --dialog-max: 32rem;
+    --figure-max: 22.5rem;          /* exercise figure card */
+    --topbar-height: 3.5rem;
+    --nav-height: 4rem;             /* bottom tab bar; 0 once the desktop top nav takes over */
+  }
+
+  @media (min-width: 768px) {
+    :root { --nav-height: 0rem; }
   }
 
   .dark {
@@ -52,13 +124,22 @@
     --muted-foreground: 0 0% 63.9%;
     --accent: 0 0% 14.9%;
     --accent-foreground: 0 0% 98%;
+    --ring: 0 0% 83.1%;
+
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --ring: 0 0% 83.1%;
+    --success: 142 71% 45%;
+    --warning: 38 92% 50%;
+    --info: 217 91% 60%;
+
     --swim: 199 89% 48%;
     --bike: 38 92% 50%;
     --run: 142 71% 45%;
     --strength: 271 91% 65%;
+
+    --live: 83 78% 55%;
+    --live-foreground: 0 0% 7%;
+
     --athlete-far: 271 22% 46%;
     --athlete-stage: 271 20% 12%;
     --athlete-body: 260 26% 64%;
@@ -78,5 +159,20 @@
   }
   #root {
     min-height: 100dvh;
+  }
+}
+
+@layer components {
+  /* Graph-paper backdrop for the run route. */
+  .bg-map-grid {
+    background-image:
+      linear-gradient(hsl(var(--border)) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+  }
+
+  /* Small uppercase label above a block of content. */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground;
   }
 }

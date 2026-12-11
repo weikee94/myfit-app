@@ -1,7 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { cardVariants } from "@/components/ui/variants";
 import { BulletList } from "@/components/plan/HansonsNotes";
+import { StatTile } from "@/components/ui/stat";
 import { cn } from "@/lib/utils";
 import { usePaceGoal } from "@/store/paceGoalStore";
 import { DEFAULT_PACE_GOAL, HANSONS_PACE_ROWS } from "@/data/plans/hansonsPaces";
@@ -19,7 +21,6 @@ const BADGE_VARIANT: Record<HansonsRunType, React.ComponentProps<typeof Badge>["
   race:     "strength",
 };
 
-const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 const monthDay = (date: Date) => `${date.getMonth() + 1}/${date.getDate()}`;
 const toSeconds = (t: string) => t.split(":").map(Number).reduce((total, n) => total * 60 + n, 0);
@@ -41,9 +42,9 @@ export default function HansonsSchedule() {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-stack">
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
+        <CardContent className="flex flex-col gap-stack">
           <div>
             <h3 className="font-semibold">{schedule.name}</h3>
             <p className="text-sm text-muted-foreground">
@@ -52,28 +53,25 @@ export default function HansonsSchedule() {
           </div>
 
           <div>
-            <p className={cn(SECTION_LABEL, "mb-1.5")}>配速 · 按 Paces 目标 {paces.goal}</p>
+            <p className="eyebrow mb-1.5">配速 · 按 Paces 目标 {paces.goal}</p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {paceItems.map((p) => (
-                <div key={p.label} className="rounded-lg bg-muted/60 px-2.5 py-2">
-                  <p className="text-xs text-muted-foreground">{p.label}</p>
-                  <p className="text-sm font-semibold tabular-nums">{p.value}</p>
-                </div>
+                <StatTile key={p.label} label={p.label}>{p.value}</StatTile>
               ))}
             </div>
           </div>
 
           <div>
-            <p className={cn(SECTION_LABEL, "mb-1.5")}>注意事项</p>
+            <p className="eyebrow mb-1.5">注意事项</p>
             <BulletList points={schedule.notes} />
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-stack">
         {schedule.weeks.map((w) => (
-          <details key={w.week} className="group rounded-xl border bg-card">
-            <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <details key={w.week} className={cn(cardVariants(), "group")}>
+            <summary className="flex cursor-pointer list-none items-center gap-3 px-card py-3 [&::-webkit-details-marker]:hidden">
               <span className="w-9 text-sm font-semibold">W{w.week}</span>
               <span className="flex-1 text-sm text-muted-foreground">
                 {monthDay(hansonsDayDate(w.week, 0))}–{monthDay(hansonsDayDate(w.week, 6))}
@@ -86,18 +84,20 @@ export default function HansonsSchedule() {
               {w.days.map((day, i) => {
                 const date = hansonsDayDate(w.week, i);
                 return (
-                  <div key={i} className={cn("px-4 py-2", day.type === "rest" && "text-muted-foreground")}>
+                  <div key={i} className={cn("px-card py-2", day.type === "rest" && "text-muted-foreground")}>
                     <div className="flex items-start gap-3">
                       <span className="w-16 shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
                         {monthDay(date)} {WEEKDAYS[date.getDay()]}
                       </span>
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                        {day.label && <Badge variant={BADGE_VARIANT[day.type]}>{day.label}</Badge>}
-                        {day.workout && <span className="break-words text-sm">{day.workout}</span>}
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {day.label && <Badge variant={BADGE_VARIANT[day.type]}>{day.label}</Badge>}
+                          {day.workout && <span className="break-words text-sm">{day.workout}</span>}
+                        </div>
+                        {day.warning && <p className="text-sm text-destructive">⚠ {day.warning}</p>}
                       </div>
                       {day.km !== undefined && <span className="shrink-0 text-sm tabular-nums">{day.km}</span>}
                     </div>
-                    {day.warning && <p className="ml-[4.75rem] mt-1 text-sm text-destructive">⚠ {day.warning}</p>}
                   </div>
                 );
               })}

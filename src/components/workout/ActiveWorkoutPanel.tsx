@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import SetRow from "./SetRow";
+import { SET_GRID } from "./setGrid";
+import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/state";
 import ExerciseSearchModal from "./ExerciseSearchModal";
 import { useWorkoutSession } from "@/store/workoutSessionStore";
 import { useFinalizeStrengthWorkout } from "@/hooks/useWorkouts";
@@ -46,11 +49,11 @@ export default function ActiveWorkoutPanel() {
   if (!session.isActive) return null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-stack">
+      <div className="flex flex-wrap items-center justify-between gap-stack">
         <div className="flex flex-col">
           <p className="text-sm text-muted-foreground">Strength Session</p>
-          <p className="font-mono text-2xl font-semibold tabular-nums">{timer}</p>
+          <p className="font-mono text-metric tabular-nums">{timer}</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="h-11" onClick={() => setShowSearch(true)}>
@@ -69,18 +72,16 @@ export default function ActiveWorkoutPanel() {
       </div>
 
       {session.exercises.length === 0 && (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          Add your first exercise to get started.
-        </p>
+        <EmptyState>Add your first exercise to get started.</EmptyState>
       )}
 
       {session.exercises.map((ex) => {
         const hasImage = !!ex.demo_url && (ex.demo_type === "image" || ex.demo_type === "gif");
         return (
           <Card key={ex.exercise_id}>
-            <CardHeader className="flex-row items-center justify-between gap-3 p-3 pb-2">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted relative">
+            <CardHeader className="flex-row items-center justify-between gap-3 p-card-sm pb-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
                   <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
                     <Dumbbell className="h-5 w-5" />
                   </div>
@@ -93,7 +94,7 @@ export default function ActiveWorkoutPanel() {
                     />
                   )}
                 </div>
-                <CardTitle className="text-base truncate">{ex.exercise_name}</CardTitle>
+                <CardTitle className="truncate text-base font-semibold text-foreground">{ex.exercise_name}</CardTitle>
               </div>
               <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`删除动作 ${ex.exercise_name}`} onClick={() => {
                 const hasData = ex.sets.some((s) => s.completed || [s.weight_kg, s.actual_reps, s.target_reps, s.rpe, s.rir].some((v) => v !== undefined));
@@ -102,11 +103,11 @@ export default function ActiveWorkoutPanel() {
                 <X className="h-4 w-4" />
               </Button>
             </CardHeader>
-            <CardContent className="p-3 pt-0">
+            <CardContent className="p-card-sm pt-0">
               <Button variant="ghost" size="sm" className="mb-2 h-11" aria-pressed={editingExercises.includes(ex.exercise_id)} onClick={() => setEditingExercises((ids) => ids.includes(ex.exercise_id) ? ids.filter((id) => id !== ex.exercise_id) : [...ids, ex.exercise_id])}>
                 {editingExercises.includes(ex.exercise_id) ? "完成编辑" : "编辑组"}
               </Button>
-              <div className="grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px] gap-1.5 px-1 pb-1">
+              <div className={cn(SET_GRID, "px-1 pb-1")}>
                 <span className="text-center text-xs text-muted-foreground">#</span>
                 <span className="text-center text-xs text-muted-foreground">kg</span>
                 <span className="text-center text-xs text-muted-foreground">Reps</span>

@@ -1,11 +1,13 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { Stat } from "@/components/ui/stat";
+import { Page, PageHeader } from "@/components/layout/Page";
 import { useWorkout, useDeleteWorkout } from "@/hooks/useWorkouts";
 import { formatDate, formatDuration, sportLabel } from "@/lib/utils";
-import type { ExerciseCategory } from "@/types/exercise";
 
 export default function WorkoutDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -13,8 +15,8 @@ export default function WorkoutDetailPage() {
   const { data: workout, isLoading } = useWorkout(id!);
   const deleteWorkout = useDeleteWorkout();
 
-  if (isLoading) return <div className="flex justify-center py-12"><div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
-  if (!workout)  return <p className="py-12 text-center text-muted-foreground">Workout not found.</p>;
+  if (isLoading) return <LoadingState />;
+  if (!workout)  return <EmptyState>Workout not found.</EmptyState>;
 
   const handleDelete = async () => {
     if (!confirm("Delete this workout?")) return;
@@ -23,39 +25,39 @@ export default function WorkoutDetailPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}><ArrowLeft className="h-4 w-4" /></Button>
-        <h2 className="text-xl font-bold flex-1">{workout.name ?? sportLabel(workout.type)}</h2>
-        <Badge variant={workout.type as ExerciseCategory} className="capitalize">{sportLabel(workout.type)}</Badge>
-      </div>
+    <Page>
+      <PageHeader
+        title={workout.name ?? sportLabel(workout.type)}
+        onBack={() => navigate(-1)}
+        actions={<Badge variant={workout.type}>{sportLabel(workout.type)}</Badge>}
+      />
 
       <Card>
-        <CardContent className="grid grid-cols-2 gap-3 p-4 text-sm">
-          <div><p className="text-xs text-muted-foreground">Date</p><p className="font-medium">{formatDate(workout.date)}</p></div>
-          {workout.duration_minutes && <div><p className="text-xs text-muted-foreground">Duration</p><p className="font-medium">{formatDuration(workout.duration_minutes)}</p></div>}
-          {workout.distance_km     && <div><p className="text-xs text-muted-foreground">Distance</p><p className="font-medium">{workout.distance_km} km</p></div>}
-          {workout.avg_heart_rate  && <div><p className="text-xs text-muted-foreground">Avg HR</p><p className="font-medium">{workout.avg_heart_rate} bpm</p></div>}
-          {workout.avg_power_watts && <div><p className="text-xs text-muted-foreground">Avg Power</p><p className="font-medium">{workout.avg_power_watts} W</p></div>}
-          {workout.session_rpe     && <div><p className="text-xs text-muted-foreground">RPE</p><p className="font-medium">{workout.session_rpe}/10</p></div>}
+        <CardContent className="grid grid-cols-2 gap-stack">
+          <Stat label="Date">{formatDate(workout.date)}</Stat>
+          {workout.duration_minutes && <Stat label="Duration">{formatDuration(workout.duration_minutes)}</Stat>}
+          {workout.distance_km     && <Stat label="Distance">{workout.distance_km} km</Stat>}
+          {workout.avg_heart_rate  && <Stat label="Avg HR">{workout.avg_heart_rate} bpm</Stat>}
+          {workout.avg_power_watts && <Stat label="Avg Power">{workout.avg_power_watts} W</Stat>}
+          {workout.session_rpe     && <Stat label="RPE">{workout.session_rpe}/10</Stat>}
         </CardContent>
       </Card>
 
       {workout.notes && (
         <Card>
-          <CardContent className="p-4">
+          <CardContent>
             <p className="text-sm text-muted-foreground">{workout.notes}</p>
           </CardContent>
         </Card>
       )}
 
       {workout.type === "strength" && workout.workout_exercises?.length > 0 && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-stack">
           {workout.workout_exercises.map((we) => (
             <Card key={we.id}>
-              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm">{we.exercise?.name}</CardTitle></CardHeader>
-              <CardContent className="p-4 pt-0">
-                <div className="grid grid-cols-4 gap-1 text-xs font-medium text-muted-foreground pb-1">
+              <CardHeader><CardTitle className="text-foreground">{we.exercise?.name}</CardTitle></CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-4 gap-1 pb-1 text-xs font-medium text-muted-foreground">
                   <span>Set</span><span className="text-center">kg</span><span className="text-center">Reps</span><span className="text-center">RPE</span>
                 </div>
                 {we.workout_sets?.map((s) => (
@@ -72,9 +74,9 @@ export default function WorkoutDetailPage() {
         </div>
       )}
 
-      <Button variant="destructive" size="sm" onClick={handleDelete} className="mt-4">
-        <Trash2 className="mr-1 h-4 w-4" /> Delete Workout
+      <Button variant="destructive" size="sm" onClick={handleDelete}>
+        <Trash2 className="h-4 w-4" /> Delete Workout
       </Button>
-    </div>
+    </Page>
   );
 }

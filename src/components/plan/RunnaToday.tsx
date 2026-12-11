@@ -11,7 +11,6 @@ import {
   type RunnaRunKind,
 } from "@/data/plans/runnaMain";
 
-const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 const pace = (key: string) => RUNNA_MAIN.paces.find((p) => p.key === key)!;
 const PACES_FOR: Record<RunnaRunKind, string[]> = { easy: ["E"], long: ["L"], quality: ["T", "MP"], race: ["MP"] };
@@ -22,8 +21,8 @@ export default function RunnaToday() {
   if (today.status !== "in-plan") {
     return (
       <Card>
-        <CardContent className="p-4">
-          <p className={SECTION_LABEL}>今天</p>
+        <CardContent>
+          <p className="eyebrow">今天</p>
           <p className="mt-1 text-sm">{today.status === "before" ? "计划从 8/10（第 1 周）开始。" : "BYD Marathon（12/6）已经结束。"}</p>
         </CardContent>
       </Card>
@@ -38,8 +37,8 @@ export default function RunnaToday() {
 
   return (
     <Card className="border-strength/40">
-      <CardContent className="flex flex-col gap-3 p-4">
-        <p className={SECTION_LABEL}>
+      <CardContent className="flex flex-col gap-stack">
+        <p className="eyebrow">
           今天 · {date.getMonth() + 1}/{date.getDate()} {RUNNA_WEEKDAY_LABELS[day]} · 第 {week} 周
         </p>
 
@@ -47,14 +46,14 @@ export default function RunnaToday() {
           <p className="text-sm">第 1–4 周为已完成实录：{actual.records}</p>
         ) : !data ? (
           <div>
-            <p className="text-lg font-semibold">{day === "wed" || day === "sun" ? "全休" : "今天没有排课"}</p>
+            <p className="text-subheading">{day === "wed" || day === "sun" ? "全休" : "今天没有排课"}</p>
             <p className="text-sm text-muted-foreground">{RUNNA_MAIN.restDayTip}</p>
           </div>
         ) : (
           <>
             {data.run ? (
               <div>
-                <p className="text-lg font-semibold">{runnaRunLabel(data.run)}</p>
+                <p className="text-subheading">{runnaRunLabel(data.run)}</p>
                 <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
                   {PACES_FOR[data.run.kind].map((k) => (
                     <span key={k}>{pace(k).label} <span className="tabular-nums text-foreground">{pace(k).pace}</span></span>
@@ -62,7 +61,7 @@ export default function RunnaToday() {
                 </div>
               </div>
             ) : (
-              <p className="text-lg font-semibold">{data.strength ? "仅力量" : "休息"}</p>
+              <p className="text-subheading">{data.strength ? "仅力量" : "休息"}</p>
             )}
 
             {data.strength && (

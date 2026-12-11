@@ -3,12 +3,8 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dumbbell } from "lucide-react";
-import type { Exercise, ExerciseCategory } from "@/types/exercise";
+import type { Exercise } from "@/types/exercise";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_VARIANT: Record<ExerciseCategory, "swim" | "bike" | "run" | "strength"> = {
-  swim: "swim", bike: "bike", run: "run", strength: "strength",
-};
 
 interface Props {
   exercise: Exercise;
@@ -27,13 +23,10 @@ export default function ExerciseCard({ exercise, onClick, showBenefit, compact }
   const showPhoto = hasImage && !imgError;
 
   return (
-    <Card
-      onClick={handleClick}
-      className={cn("cursor-pointer transition-colors hover:bg-accent/50 active:bg-accent/50", compact && "shadow-none")}
-    >
-      <CardContent className={cn("flex gap-3", compact ? "p-3" : "p-4")}>
+    <Card interactive onClick={handleClick}>
+      <CardContent className={cn("flex gap-3", compact && "p-card-sm")}>
         <div className={cn(
-          "shrink-0 overflow-hidden rounded-md bg-muted flex items-center justify-center",
+          "flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted",
           compact ? "h-14 w-14" : "h-16 w-16"
         )}>
           {showPhoto ? (
@@ -49,10 +42,10 @@ export default function ExerciseCard({ exercise, onClick, showBenefit, compact }
           )}
         </div>
 
-        <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-start justify-between gap-2">
             <p className={cn("font-medium leading-snug", compact ? "text-sm" : "text-base")}>{exercise.name}</p>
-            <Badge variant={CATEGORY_VARIANT[exercise.category]} className="shrink-0 capitalize">
+            <Badge variant={exercise.category} className="shrink-0 capitalize">
               {exercise.category}
             </Badge>
           </div>
@@ -60,7 +53,7 @@ export default function ExerciseCard({ exercise, onClick, showBenefit, compact }
           {exercise.muscle_groups.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {exercise.muscle_groups.slice(0, 3).map((m) => (
-                <span key={m} className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground capitalize">
+                <span key={m} className="rounded-sm bg-muted px-1.5 py-0.5 text-xs capitalize text-muted-foreground">
                   {m}
                 </span>
               ))}
@@ -68,7 +61,7 @@ export default function ExerciseCard({ exercise, onClick, showBenefit, compact }
           )}
 
           {showBenefit && exercise.triathlon_benefit && (
-            <p className="text-xs text-muted-foreground line-clamp-2">{exercise.triathlon_benefit}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground">{exercise.triathlon_benefit}</p>
           )}
         </div>
       </CardContent>

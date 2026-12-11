@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { cardVariants } from "@/components/ui/variants";
 import { ChangeLine, DayExtras, MarkBadges } from "@/components/plan/RunnaDayDetail";
 import { cn } from "@/lib/utils";
 import { RUNNA_MARATHON_PLAN } from "@/data/plans/runnaMarathon";
@@ -24,7 +25,7 @@ function DayRow({ week, dayKey, isToday }: { week: RunnaWeek; dayKey: RunnaDayKe
   const label = day?.run ? null : day?.strength ? "仅力量" : dayKey === "wed" || dayKey === "sun" ? "全休" : "—";
 
   return (
-    <div className={cn("px-4 py-2", label && !day?.strength && "text-muted-foreground", isToday && "bg-strength/10")}>
+    <div className={cn("px-card py-2", label && !day?.strength && "text-muted-foreground", isToday && "bg-strength/10")}>
       <div className="flex items-start gap-3">
         <span className="w-16 shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
           {monthDay(date)} {RUNNA_WEEKDAY_LABELS[dayKey]}
@@ -62,7 +63,7 @@ export default function RunnaWeekList() {
   const currentWeek = today.status === "in-plan" ? today.week : undefined;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-stack">
       {Array.from({ length: 17 }, (_, i) => i + 1).map((n) => {
         const actual = RUNNA_MAIN.actuals.find((a) => a.week === n);
         const week = RUNNA_MAIN.weeks.find((w) => w.week === n);
@@ -71,8 +72,8 @@ export default function RunnaWeekList() {
         const isPast = today.status === "after" || (currentWeek !== undefined && n < currentWeek);
 
         return (
-          <details key={n} open={isCurrent} className={cn("group rounded-xl border bg-card", isPast && "opacity-70", isCurrent && "border-strength/60")}>
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <details key={n} open={isCurrent} className={cn(cardVariants(), "group", isPast && "opacity-70", isCurrent && "border-strength/60")}>
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-card py-3 [&::-webkit-details-marker]:hidden">
               <span className="w-10 text-sm font-semibold">W{n}</span>
               <span className="flex-1 text-sm text-muted-foreground">
                 {monthDay(runnaDayDate(n, "mon"))}–{monthDay(runnaDayDate(n, "sun"))}
@@ -85,7 +86,7 @@ export default function RunnaWeekList() {
             </summary>
 
             {actual ? (
-              <div className="flex flex-col gap-1.5 border-t px-4 py-3 text-sm">
+              <div className="flex flex-col gap-1.5 border-t px-card py-3 text-sm">
                 <p>
                   App 显示 <span className="tabular-nums">{actual.display}</span> · Runna 排 {actual.planned} · 实际 {actual.actual}
                   <span className="text-destructive"> · 超出 {actual.over}</span>

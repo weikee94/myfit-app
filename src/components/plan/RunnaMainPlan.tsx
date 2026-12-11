@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { cardVariants } from "@/components/ui/variants";
 import { BulletList } from "@/components/plan/HansonsNotes";
+import { StatTile } from "@/components/ui/stat";
 import { PlanNoteBlock } from "@/components/plan/PlanSessionCard";
 import RunnaMileageChart from "@/components/plan/RunnaMileageChart";
 import RunnaToday from "@/components/plan/RunnaToday";
@@ -10,7 +12,6 @@ import { GateTable, StackedRows } from "@/components/plan/RunnaDayDetail";
 import { cn } from "@/lib/utils";
 import { RUNNA_MAIN as plan, runnaDayDate, type RunnaGateKey } from "@/data/plans/runnaMain";
 
-const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 const monthDay = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
 
@@ -21,42 +22,39 @@ const hillDays = scheduledDays.filter((x) => x.day.alternative);
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-xl border bg-card">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+    <details className={cn(cardVariants(), "group")}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-card py-3 [&::-webkit-details-marker]:hidden">
         <span className="flex-1 text-sm font-semibold">{title}</span>
         <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
-      <div className="flex flex-col gap-3 border-t p-4">{children}</div>
+      <div className="flex flex-col gap-3 border-t p-card">{children}</div>
     </details>
   );
 }
 
 export default function RunnaMainPlan() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-stack">
       <RunnaToday />
 
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
-          <h2 className="text-xl font-bold">{plan.title}</h2>
+        <CardContent className="flex flex-col gap-stack">
+          <h2 className="text-heading">{plan.title}</h2>
           <div className="flex flex-col gap-1 text-sm text-muted-foreground">
             {plan.intro.map((line) => <p key={line}>{line}</p>)}
           </div>
 
           <div>
-            <p className={cn(SECTION_LABEL, "mb-1.5")}>{plan.pacesTitle}</p>
+            <p className="eyebrow mb-1.5">{plan.pacesTitle}</p>
             <div className="grid grid-cols-2 gap-2">
               {plan.paces.map((p) => (
-                <div key={p.key} className="rounded-lg bg-muted/60 px-2.5 py-2">
-                  <p className="text-xs text-muted-foreground">{p.label}</p>
-                  <p className="text-sm font-semibold tabular-nums">{p.pace}</p>
-                </div>
+                <StatTile key={p.key} label={p.label}>{p.pace}</StatTile>
               ))}
             </div>
           </div>
 
           <div>
-            <p className={cn(SECTION_LABEL, "mb-1.5")}>{plan.disciplinesTitle}</p>
+            <p className="eyebrow mb-1.5">{plan.disciplinesTitle}</p>
             <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm marker:text-strength">
               {plan.disciplines.map((d) => <li key={d}>{d}</li>)}
             </ol>
@@ -65,8 +63,8 @@ export default function RunnaMainPlan() {
       </Card>
 
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
-          <p className={SECTION_LABEL}>跑量曲线 · 第 1–17 周</p>
+        <CardContent className="flex flex-col gap-stack">
+          <p className="eyebrow">跑量曲线 · 第 1–17 周</p>
           <RunnaMileageChart />
           <div className="flex flex-col gap-1 text-sm">
             <p>{plan.mileage.structure}</p>
@@ -91,13 +89,13 @@ export default function RunnaMainPlan() {
         </CardContent>
       </Card>
 
-      <div className="flex flex-col gap-2">
-        <p className={SECTION_LABEL}>完整排程 · 每日明细</p>
+      <div className="flex flex-col gap-stack">
+        <p className="eyebrow">完整排程 · 每日明细</p>
         <p className="text-sm text-muted-foreground">标记：★ 判定关卡 · 🍫 补给演练 · ⛰ 需要坡。周三 / 周日全休。</p>
         <RunnaWeekList />
       </div>
 
-      <p className={cn(SECTION_LABEL, "mt-2")}>参考</p>
+      <p className="eyebrow mt-2">参考</p>
 
       <Section title={plan.twoNumbers.title}>
         <p className="text-sm">{plan.twoNumbers.intro}</p>
@@ -181,8 +179,8 @@ export default function RunnaMainPlan() {
       </Section>
 
       <Link to="/plan/hansons">
-        <Card className="transition-colors hover:bg-accent active:bg-accent">
-          <CardContent className="flex items-center gap-3 p-4">
+        <Card interactive>
+          <CardContent className="flex items-center gap-3 p-card">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">汉森 · 2026 Tokyo 参考课表</p>
               <p className="text-sm text-muted-foreground">18 周完整体系存档，现在不执行</p>

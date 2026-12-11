@@ -1,6 +1,6 @@
 import { Activity, Clock, Route } from "lucide-react";
 import MedalBadge from "./MedalBadge";
-import SectionHeader from "./SectionHeader";
+import { Section } from "@/components/layout/Section";
 import { formatKm, type Totals } from "@/lib/progressStats";
 
 function formatTotalTime(minutes: number) {
@@ -15,19 +15,18 @@ export default function AllTimeStats({ totals }: { totals: Totals }) {
     { icon: Clock,    value: formatTotalTime(totals.minutes), label: "Total Time"     },
   ];
   return (
-    <section className="flex flex-col gap-5">
-      <SectionHeader title="All Time Stats" to="/workouts" />
+    <Section title="All Time Stats" to="/workouts">
       <div className="grid grid-cols-3 gap-2">
         {items.map(({ icon: Icon, value, label }) => (
           <div key={label} className="flex flex-col items-center gap-1 text-center">
-            <MedalBadge earned={false} size={84}>
+            <MedalBadge earned={false}>
               <Icon className="h-9 w-9 text-foreground" strokeWidth={2.25} />
             </MedalBadge>
-            <p className="mt-2 font-bold tabular-nums">{value}</p>
+            <p className="mt-2 font-semibold tabular-nums">{value}</p>
             <p className="text-sm text-muted-foreground">{label}</p>
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

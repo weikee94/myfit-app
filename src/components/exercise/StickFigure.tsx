@@ -13,7 +13,7 @@ export default function StickFigure({ spec, label }: { spec: StickFigureSpec; la
   const stills = useMemo(() => [0, 1].map((i) => stickFigureSvg(spec, { keyframe: i, idPrefix: `${id}-still-${i}` })), [spec, id]);
 
   return (
-    <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-2xl border border-strength/10 bg-[hsl(var(--athlete-stage))]">
+    <div className="mx-auto w-full max-w-figure overflow-hidden rounded-card border border-strength/10 bg-athlete-stage">
       <div className="flex items-center justify-between px-4 pt-3 text-xs font-medium text-muted-foreground">
         <span>动作示意</span>
         <span className="rounded-full border border-strength/10 bg-background/60 px-2 py-1">
@@ -43,12 +43,10 @@ export default function StickFigure({ spec, label }: { spec: StickFigureSpec; la
         />
       )}
       {muscles.length > 0 && (
-        <div className="mx-4 mb-4 border-t border-strength/10 pt-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#f2786c]" />
-            参与发力 · {muscles.join("、")}
-          </p>
-          <p className="mt-1 pl-[18px] text-xs text-muted-foreground">肌肉区域示意 · 包含动作与稳定支撑</p>
+        <div className="mx-4 mb-4 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 border-t border-strength/10 pt-3">
+          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-athlete-muscle" />
+          <p className="text-sm font-medium text-foreground">参与发力 · {muscles.join("、")}</p>
+          <p className="col-start-2 text-xs text-muted-foreground">肌肉区域示意 · 包含动作与稳定支撑</p>
         </div>
       )}
     </div>

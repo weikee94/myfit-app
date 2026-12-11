@@ -1,54 +1,126 @@
 /** @type {import('tailwindcss').Config} */
+
+// Every value here points at a CSS variable in src/index.css, so a token is changed in one place.
+// Radius, font size and shadow scales are *replaced* (not extended): only the tokenised steps exist,
+// so a stray `rounded-3xl` / `text-2xl` / `shadow-lg` does nothing and ESLint flags it.
+
+const hslVar = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+const withForeground = (name) => ({ DEFAULT: hslVar(name), foreground: hslVar(`${name}-foreground`) });
+
+const PLAN_TYPES = ["easy", "intervals", "tempo", "hills", "long", "race", "strength"];
+
 export default {
   darkMode: ["class"],
   // Touch screens don't keep a stuck hover highlight after a tap.
   future: { hoverOnlyWhenSupported: true },
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
+    borderRadius: {
+      none: "0",
+      sm:   "calc(var(--radius) - 4px)",
+      md:   "calc(var(--radius) - 2px)",
+      lg:   "var(--radius)",
+      card: "var(--radius-card)",
+      hero: "var(--radius-hero)",
+      full: "9999px",
+    },
+    fontSize: {
+      // Body scale
+      xs:   ["0.75rem",  { lineHeight: "1rem" }],
+      sm:   ["0.875rem", { lineHeight: "1.25rem" }],
+      base: ["1rem",     { lineHeight: "1.5rem" }],
+      // Roles (weight is part of the token)
+      subheading:   ["1.125rem", { lineHeight: "1.75rem", fontWeight: "600" }],
+      heading:      ["1.25rem",  { lineHeight: "1.75rem", fontWeight: "700" }],
+      title:        ["1.75rem",  { lineHeight: "2.25rem", fontWeight: "700", letterSpacing: "-0.01em" }],
+      metric:       ["1.25rem",  { lineHeight: "1.75rem", fontWeight: "600" }],
+      "metric-lg":  ["1.5rem",   { lineHeight: "2rem",    fontWeight: "700" }],
+      "display-sm": ["2.25rem",  { lineHeight: "2.5rem",  fontWeight: "700" }],
+      display:      ["4.5rem",   { lineHeight: "1",       fontWeight: "900" }],
+    },
+    boxShadow: {
+      none:    "none",
+      raised:  "0 1px 2px hsl(var(--foreground) / 0.08)",                 // active segmented tab
+      float:   "0 8px 24px -8px hsl(var(--foreground) / 0.25)",           // floating action buttons
+      overlay: "0 16px 48px -12px hsl(var(--foreground) / 0.35)",         // dialogs, sheets
+    },
     extend: {
       fontFamily: {
         sans: ["Geist", "system-ui", "sans-serif"],
         mono: ["Geist Mono", "ui-monospace", "monospace"],
       },
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        swim:     "hsl(var(--swim) / <alpha-value>)",
-        bike:     "hsl(var(--bike) / <alpha-value>)",
-        run:      "hsl(var(--run) / <alpha-value>)",
-        strength: "hsl(var(--strength) / <alpha-value>)",
+        border:     hslVar("border"),
+        input:      hslVar("input"),
+        ring:       hslVar("ring"),
+        background: hslVar("background"),
+        foreground: hslVar("foreground"),
+        overlay:    hslVar("overlay"),
+        primary:     withForeground("primary"),
+        secondary:   withForeground("secondary"),
+        destructive: withForeground("destructive"),
+        muted:       withForeground("muted"),
+        accent:      withForeground("accent"),
+        card:        withForeground("card"),
+        hero:        { foreground: hslVar("hero-foreground") },
+        photo:       hslVar("photo"),
+        success: hslVar("success"),
+        warning: hslVar("warning"),
+        info:    hslVar("info"),
+        swim:     hslVar("swim"),
+        bike:     hslVar("bike"),
+        run:      hslVar("run"),
+        strength: hslVar("strength"),
+        plan: Object.fromEntries(PLAN_TYPES.map((t) => [t, hslVar(`plan-${t}`)])),
+        live:   withForeground("live"),
+        paused: withForeground("paused"),
+        finish: { DEFAULT: hslVar("finish"), fill: hslVar("finish-fill"), foreground: hslVar("finish-foreground") },
+        route:  hslVar("route"),
+        medal:  { gold: hslVar("medal-gold") },
+        athlete: { stage: hslVar("athlete-stage"), muscle: hslVar("athlete-muscle") },
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+      // bg-plan-easy-gradient … : the session-type gradients used on bars, squares and heroes.
+      backgroundImage: Object.fromEntries(
+        PLAN_TYPES.map((t) => [
+          `plan-${t}-gradient`,
+          `linear-gradient(135deg, hsl(var(--plan-${t}-from)), hsl(var(--plan-${t}-to)))`,
+        ]),
+      ),
+      spacing: {
+        gutter:  "var(--page-gutter)",
+        section: "var(--section-gap)",
+        stack:   "var(--stack-gap)",
+        band:    "var(--band-gap)",
+        card:    "var(--card-pad)",
+        "card-sm": "var(--card-pad-sm)",
+        "page-y": "var(--page-pad-y)",
+        topbar:  "var(--topbar-height)",
+        nav:     "var(--nav-height)",
+        // Room reserved under the page / above a floating button for the tab bar + home indicator.
+        "nav-clear": "calc(var(--nav-height) + env(safe-area-inset-bottom))",
+        fab:        "calc(var(--nav-height) + 1.5rem + env(safe-area-inset-bottom))",
+        // Anchor links (#session) scroll to just below the sticky top bar.
+        "topbar-clear": "calc(var(--topbar-height) + env(safe-area-inset-top) + 1rem)",
+        // Bottom padding of a sheet: card padding + home indicator.
+        "card-safe": "calc(var(--card-pad) + env(safe-area-inset-bottom))",
+        "safe-top":    "env(safe-area-inset-top)",
+        "safe-bottom": "env(safe-area-inset-bottom)",
+      },
+      maxWidth: {
+        page:   "var(--page-max)",
+        dialog: "var(--dialog-max)",
+        figure: "var(--figure-max)",
+      },
+      maxHeight: { sheet: "90dvh" },
+      width:    { medal: "31%" },
+      minWidth: { medal: "6.5rem" },
+      aspectRatio: { medal: "100 / 110", photo: "4 / 3" },
+      zIndex: {
+        floating:   "20",
+        topbar:     "30",
+        nav:        "40",
+        fullscreen: "50",
+        overlay:    "60",
       },
     },
   },

@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
 import { Bike, Dumbbell, Footprints, Waves } from "lucide-react";
-import { sportColor, sportLabel } from "@/lib/utils";
+import { AccentBar } from "@/components/ui/card";
+import { cardVariants } from "@/components/ui/variants";
+import { Stat } from "@/components/ui/stat";
+import { SPORT_STYLE, sportLabel } from "@/lib/utils";
 import { avgPace, formatClock, formatPaceShort } from "@/lib/progressStats";
 import type { Workout, WorkoutType } from "@/types/workout";
 
 const SPORT_ICON: Record<WorkoutType, typeof Bike> = { strength: Dumbbell, run: Footprints, bike: Bike, swim: Waves };
 
-function activityWhen(w: Workout) {
+function when(w: Workout) {
   const d   = parseISO(w.date);
   const day = isToday(d) ? "Today" : isYesterday(d) ? "Yesterday" : format(d, "EEE, MMM d");
   const at  = w.started_at ?? w.completed_at;
@@ -18,40 +21,29 @@ function activityWhen(w: Workout) {
 export default function ActivityCard({ workout }: { workout: Workout }) {
   const Icon = SPORT_ICON[workout.type];
   const pace = workout.type === "run" ? avgPace(workout) : null;
+  const hasMetrics = Boolean(workout.distance_km || workout.duration_minutes || pace);
 
   return (
-    <Link
-      to={`/workouts/${workout.id}`}
-      className="flex overflow-hidden rounded-2xl border-2 border-border transition-colors hover:bg-accent/40"
-    >
-      <div className="w-2.5 shrink-0" style={{ background: sportColor(workout.type) }} />
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-5">
+    <Link to={`/workouts/${workout.id}`} className={cardVariants({ interactive: true, accent: true })}>
+      <AccentBar className={SPORT_STYLE[workout.type].bar} />
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-card">
         <div className="flex items-center gap-4">
           <Icon className="h-8 w-8 shrink-0" strokeWidth={2.25} />
           <div className="min-w-0">
-            <p className="truncate text-xl font-bold">{workout.name ?? sportLabel(workout.type)}</p>
+            <p className="truncate text-heading">{workout.name ?? sportLabel(workout.type)}</p>
             <p className="text-muted-foreground">
-              {activityWhen(workout)}{!workout.completed && " · In progress"}
+              {when(workout)}{!workout.completed && " · In progress"}
             </p>
           </div>
         </div>
-        {(workout.distance_km || workout.duration_minutes || pace) ? (
-          <div className="grid grid-cols-3 gap-3">
-            {workout.distance_km ? <Metric label="Distance" value={`${workout.distance_km.toFixed(2)} km`} /> : null}
-            {workout.duration_minutes ? <Metric label="Time" value={formatClock(workout.duration_minutes)} /> : null}
-            {pace ? <Metric label="Avg pace" value={formatPaceShort(pace)} /> : null}
+        {hasMetrics && (
+          <div className="grid grid-cols-3 gap-stack">
+            {workout.distance_km ? <Stat label="Distance">{workout.distance_km.toFixed(2)} km</Stat> : null}
+            {workout.duration_minutes ? <Stat label="Time">{formatClock(workout.duration_minutes)}</Stat> : null}
+            {pace ? <Stat label="Avg pace">{formatPaceShort(pace)}</Stat> : null}
           </div>
-        ) : null}
+        )}
       </div>
     </Link>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-xl font-medium tabular-nums">{value}</p>
-    </div>
   );
 }

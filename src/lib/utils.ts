@@ -1,6 +1,24 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { format, formatDistanceToNow } from "date-fns";
+import type { WorkoutType } from "@/types/workout";
+
+// tailwind-merge needs to know our token names (tailwind.config.js) to resolve conflicts
+// such as `p-card` vs `p-0` or `text-title` vs `text-muted-foreground`.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text:    ["subheading", "heading", "title", "metric", "metric-lg", "display-sm", "display"],
+      radius:  ["card", "hero"],
+      shadow:  ["raised", "float", "overlay"],
+      spacing: ["gutter", "section", "stack", "band", "card", "card-sm", "page-y", "topbar", "topbar-clear", "nav", "nav-clear", "fab", "card-safe", "safe-top", "safe-bottom"],
+      container: ["page", "dialog", "figure"],
+    },
+    classGroups: {
+      z: [{ z: ["floating", "topbar", "nav", "fullscreen", "overlay"] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -27,22 +45,19 @@ export function formatPace(secPerKm: number): string {
   return `${min}:${String(sec).padStart(2, "0")}/km`;
 }
 
-export function sportColor(type: string): string {
-  const map: Record<string, string> = {
-    swim:     "#0ea5e9",
-    bike:     "#f59e0b",
-    run:      "#22c55e",
-    strength: "#a855f7",
-  };
-  return map[type] ?? "#6b7280";
-}
+// Sport identity lives in the --swim/--bike/--run/--strength tokens. Styles are full literal
+// class names so Tailwind can see them; `cssVar` is for SVG / chart props that need a colour value.
+export const SPORT_STYLE: Record<WorkoutType, { text: string; bar: string; cssVar: string }> = {
+  swim:     { text: "text-swim",     bar: "bg-swim",     cssVar: "hsl(var(--swim))" },
+  bike:     { text: "text-bike",     bar: "bg-bike",     cssVar: "hsl(var(--bike))" },
+  run:      { text: "text-run",      bar: "bg-run",      cssVar: "hsl(var(--run))" },
+  strength: { text: "text-strength", bar: "bg-strength", cssVar: "hsl(var(--strength))" },
+};
 
-export function sportLabel(type: string): string {
-  const map: Record<string, string> = {
-    swim:     "Swim",
-    bike:     "Bike",
-    run:      "Run",
-    strength: "Strength",
-  };
-  return map[type] ?? type;
+const SPORT_LABEL: Record<WorkoutType, string> = {
+  swim: "Swim", bike: "Bike", run: "Run", strength: "Strength",
+};
+
+export function sportLabel(type: WorkoutType): string {
+  return SPORT_LABEL[type] ?? type;
 }

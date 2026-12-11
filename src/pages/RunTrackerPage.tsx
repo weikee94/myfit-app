@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { ChevronDown, Pause, Play, Square } from "lucide-react";
 import RouteTrace from "@/components/run/RouteTrace";
@@ -102,80 +103,78 @@ export default function RunTrackerPage() {
   const discard = () => { if (confirm("Discard this run?")) { run.reset(); navigate(-1); } };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center justify-between px-4 py-3">
+    <div className="fixed inset-0 z-fullscreen flex flex-col bg-background pb-safe-bottom pt-safe-top">
+      <div className="flex items-center justify-between px-gutter py-3">
         <button onClick={() => navigate(-1)} aria-label="Minimise" className="rounded-full p-2 hover:bg-accent">
           <ChevronDown className="h-6 w-6" />
         </button>
         <span className={cn("rounded-full px-3 py-1 text-xs font-medium",
-          run.accuracyM === null ? "bg-muted text-muted-foreground" : run.accuracyM <= 30 ? "bg-lime-100 text-lime-800 dark:bg-lime-900/40 dark:text-lime-300" : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300")}>
+          run.accuracyM === null ? "bg-muted text-muted-foreground" : run.accuracyM <= 30 ? "bg-success/15 text-success" : "bg-warning/15 text-warning")}>
           {run.accuracyM === null ? (run.status === "idle" ? "GPS starts with the run" : "Searching for GPS…") : `GPS ±${Math.round(run.accuracyM)}m`}
         </span>
       </div>
 
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 overflow-hidden px-6">
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-section overflow-hidden px-gutter">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Current</p>
-          <p className="text-4xl font-black uppercase leading-none text-lime-600 dark:text-lime-400">{title}</p>
+          <p className="eyebrow">Current</p>
+          <p className="text-display-sm uppercase leading-none text-live">{title}</p>
           {pace && <p className="mt-2 text-sm text-muted-foreground">Target {pace.label}: {pace.pace}</p>}
         </div>
 
         <div>
-          <p className="text-7xl font-black tabular-nums leading-none">{km.toFixed(2)}</p>
-          <p className="mt-1 text-sm font-semibold uppercase text-muted-foreground">Km · Distance</p>
+          <p className="text-display tabular-nums">{km.toFixed(2)}</p>
+          <p className="eyebrow mt-1">Km · Distance</p>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-stack">
           <div>
-            <p className="text-4xl font-bold tabular-nums">{formatElapsed(elapsed)}</p>
-            <p className="text-sm font-semibold uppercase text-muted-foreground">Time</p>
+            <p className="text-display-sm tabular-nums">{formatElapsed(elapsed)}</p>
+            <p className="eyebrow">Time</p>
           </div>
           <div>
-            <p className="text-4xl font-bold tabular-nums">{formatPacePerKm(elapsed, run.distanceM)}<span className="text-lg font-semibold">/km</span></p>
-            <p className="text-sm font-semibold uppercase text-muted-foreground">Avg pace</p>
+            <p className="text-display-sm tabular-nums">{formatPacePerKm(elapsed, run.distanceM)}<span className="text-subheading">/km</span></p>
+            <p className="eyebrow">Avg pace</p>
           </div>
         </div>
 
         {run.status === "paused" && (
-          <div className="-mx-6 bg-yellow-300 py-2 text-center text-lg font-black uppercase tracking-widest text-black">Paused</div>
+          <div className="-mx-gutter bg-paused py-2 text-center text-subheading uppercase tracking-widest text-paused-foreground">Paused</div>
         )}
         {run.gpsError && <p className="text-sm text-destructive">{run.gpsError}</p>}
 
-        <div className="min-h-32 flex-1 overflow-hidden rounded-2xl border bg-[linear-gradient(hsl(var(--border))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--border))_1px,transparent_1px)] bg-[size:32px_32px]">
+        <div className="min-h-32 flex-1 overflow-hidden rounded-card border bg-map-grid">
           <RouteTrace segments={run.segments} />
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-6 py-5">
+      <div className="mx-auto flex w-full max-w-page flex-col gap-stack px-gutter py-section">
         {error && <p className="text-center text-sm text-destructive">{error}</p>}
         {run.status === "idle" && (
-          <button
-            onClick={() => run.start({ sessionId, title })}
-            className="flex h-16 items-center justify-center gap-2 rounded-full bg-foreground text-xl font-bold text-background"
-          >
+          <Button size="xl" onClick={() => run.start({ sessionId, title })}>
             <Play className="h-6 w-6 fill-current" /> Start
-          </button>
+          </Button>
         )}
         {run.status === "running" && (
-          <button onClick={run.pause} className="flex h-16 items-center justify-center gap-2 rounded-full bg-foreground text-xl font-bold text-background">
+          <Button size="xl" onClick={run.pause}>
             <Pause className="h-6 w-6 fill-current" /> Pause
-          </button>
+          </Button>
         )}
         {run.status === "paused" && (
           <>
-            <button onClick={run.resume} className="flex h-16 items-center justify-center gap-2 rounded-full bg-foreground text-xl font-bold text-background">
+            <Button size="xl" onClick={run.resume}>
               <Play className="h-6 w-6 fill-current" /> Resume
-            </button>
-            <button
+            </Button>
+            <Button
+              size="xl"
               onPointerDown={beginHold} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold}
               onContextMenu={(e) => e.preventDefault()}
               disabled={create.isPending}
-              className="relative flex h-16 touch-none select-none items-center justify-center gap-2 overflow-hidden rounded-full bg-[#f6b29b] text-xl font-bold text-black"
+              className="relative touch-none select-none overflow-hidden bg-finish text-finish-foreground hover:bg-finish"
             >
-              <span className="absolute inset-y-0 left-0 bg-[#ef7d5a]" style={{ width: `${hold * 100}%` }} />
+              <span className="absolute inset-y-0 left-0 bg-finish-fill" style={{ width: `${hold * 100}%` }} />
               <span className="relative flex items-center gap-2">
                 <Square className="h-5 w-5 fill-current" /> {create.isPending ? "Saving…" : "Hold to Finish"}
               </span>
-            </button>
+            </Button>
             <button onClick={discard} className="text-sm text-muted-foreground underline-offset-2 hover:underline">Discard run</button>
           </>
         )}

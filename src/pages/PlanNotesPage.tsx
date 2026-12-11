@@ -1,6 +1,7 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/layout/Page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BadmintonPracticePlan from "@/components/plan/BadmintonPracticePlan";
 import HansonsPaceChart from "@/components/plan/HansonsPaceChart";
@@ -8,7 +9,6 @@ import RunnaMainPlan from "@/components/plan/RunnaMainPlan";
 import { cn } from "@/lib/utils";
 import { RUNNA_MARATHON_PLAN as plan } from "@/data/plans/runnaMarathon";
 
-const SECTION_LABEL = "mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 function WeekList() {
   const weekNumbers = Array.from({ length: plan.totalWeeks }, (_, i) => i + 1);
@@ -16,7 +16,7 @@ function WeekList() {
   return (
     <div className="flex flex-col gap-2">
       <Link to="/plan/ben">
-        <Card className="transition-colors hover:bg-accent active:bg-accent">
+        <Card interactive>
           <CardContent className="flex items-center gap-3 p-4">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Ben 专属 · 两套跟练课</p>
@@ -32,7 +32,7 @@ function WeekList() {
 
         if (!week) {
           return (
-            <div key={n} className="flex items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-muted-foreground">
+            <div key={n} className="flex items-center gap-3 rounded-card border border-dashed px-4 py-3 text-muted-foreground">
               <span className="w-8 text-sm font-semibold">W{n}</span>
               <span className="text-sm">待补充 · {plan.placeholderNote}</span>
             </div>
@@ -41,7 +41,7 @@ function WeekList() {
 
         return (
           <Link key={n} to={`/plan/${n}`}>
-            <Card className="transition-colors hover:bg-accent active:bg-accent">
+            <Card interactive>
               <CardContent className="flex items-center gap-3 p-4">
                 <span className="w-8 text-sm font-semibold">W{n}</span>
                 <div className="min-w-0 flex-1">
@@ -60,10 +60,10 @@ function WeekList() {
 
 function RulesReference() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-stack">
       <Card>
-        <CardContent className="p-4">
-          <p className={SECTION_LABEL}>判断标准</p>
+        <CardContent>
+          <p className="eyebrow mb-2">判断标准</p>
           <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
             {plan.criteria.map((c) => (
               <li key={c.title}>
@@ -77,8 +77,8 @@ function RulesReference() {
       </Card>
 
       <Card>
-        <CardContent className="p-4">
-          <p className={SECTION_LABEL}>统一替换规则</p>
+        <CardContent>
+          <p className="eyebrow mb-2">统一替换规则</p>
           <p className="mb-3 whitespace-pre-line text-sm text-muted-foreground">{plan.rulesNote}</p>
           <div className="divide-y rounded-lg border">
             {plan.rules.map((r) => (
@@ -96,8 +96,8 @@ function RulesReference() {
       </Card>
 
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
-          <p className={cn(SECTION_LABEL, "mb-0")}>两条系统性缺口</p>
+        <CardContent className="flex flex-col gap-stack">
+          <p className="eyebrow">两条系统性缺口</p>
           {plan.gaps.map((g) => (
             <div key={g.title}>
               <p className="text-sm font-medium">{g.title}</p>
@@ -117,8 +117,8 @@ function RulesReference() {
       </Card>
 
       <Card>
-        <CardContent className="p-4">
-          <p className={SECTION_LABEL}>Runna 做得好的地方（一个都不要动）</p>
+        <CardContent>
+          <p className="eyebrow mb-2">Runna 做得好的地方（一个都不要动）</p>
           <div className="flex flex-col gap-2">
             {plan.strengths.map((s) => (
               <div key={s.area} className="text-sm">
@@ -132,8 +132,8 @@ function RulesReference() {
       </Card>
 
       <Card>
-        <CardContent className="p-4">
-          <p className={SECTION_LABEL}>趋势观察</p>
+        <CardContent>
+          <p className="eyebrow mb-2">趋势观察</p>
           <p className="whitespace-pre-line text-sm text-muted-foreground">{plan.trend.text}</p>
           <ol className="mt-2 list-decimal pl-5 text-sm">
             {plan.trend.items.map((item) => <li key={item}>{item}</li>)}
@@ -145,11 +145,13 @@ function RulesReference() {
 }
 
 export default function PlanNotesPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const tab = requestedTab && ["weeks", "runs", "badminton", "rules", "paces"].includes(requestedTab) ? requestedTab : "weeks";
   return (
-    <div className="flex flex-col gap-4">
+    <Page>
+      <PageHeader title="Plan Notes" onBack={() => navigate(-1)} />
       <Tabs value={tab} onValueChange={(value) => {
         const next = new URLSearchParams(searchParams);
         next.set("tab", value);
@@ -162,19 +164,19 @@ export default function PlanNotesPage() {
           <TabsTrigger value="rules" className="min-w-0 flex-1 px-1 text-xs sm:px-3 sm:text-sm">Rules</TabsTrigger>
           <TabsTrigger value="paces" className="min-w-0 flex-1 px-1 text-xs sm:px-3 sm:text-sm">Paces</TabsTrigger>
         </TabsList>
-        <TabsContent value="weeks" className="mt-4 flex flex-col gap-4">
+        <TabsContent value="weeks" className="mt-section flex flex-col gap-section">
           {/* The Runna heading belongs to the strength plan only, not Runs / Rules / Paces */}
           <div>
-            <h2 className="text-xl font-bold">{plan.name}</h2>
+            <h2 className="text-heading">{plan.name}</h2>
             <p className="text-sm text-muted-foreground">{plan.summary}</p>
           </div>
           <WeekList />
         </TabsContent>
-        <TabsContent value="runs" className="mt-4"><RunnaMainPlan /></TabsContent>
-        <TabsContent value="badminton" className="mt-4"><BadmintonPracticePlan /></TabsContent>
-        <TabsContent value="rules" className="mt-4"><RulesReference /></TabsContent>
-        <TabsContent value="paces" className="mt-4"><HansonsPaceChart /></TabsContent>
+        <TabsContent value="runs" className="mt-section"><RunnaMainPlan /></TabsContent>
+        <TabsContent value="badminton" className="mt-section"><BadmintonPracticePlan /></TabsContent>
+        <TabsContent value="rules" className="mt-section"><RulesReference /></TabsContent>
+        <TabsContent value="paces" className="mt-section"><HansonsPaceChart /></TabsContent>
       </Tabs>
-    </div>
+    </Page>
   );
 }

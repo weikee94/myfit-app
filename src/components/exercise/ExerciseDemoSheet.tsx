@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { buttonVariants } from "@/components/ui/variants";
 import StickFigure from "@/components/exercise/StickFigure";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
@@ -26,14 +26,14 @@ function DemoFrames({ dbId, label }: { dbId: string; label: string }) {
     return (
       <div className="grid grid-cols-2 gap-2">
         {[0, 1].map((i) => (
-          <img key={i} src={src(i)} alt={alt(i)} className="aspect-[4/3] w-full rounded-lg bg-white object-contain" />
+          <img key={i} src={src(i)} alt={alt(i)} className="aspect-photo w-full rounded-lg bg-photo object-contain" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-white">
+    <div className="relative aspect-photo w-full overflow-hidden rounded-lg bg-photo">
       {[0, 1].map((i) => (
         <img
           key={i}
@@ -66,8 +66,9 @@ export default function ExerciseDemoSheet({ name, original, open, onOpenChange }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Bottom sheet on phones, centered dialog from md up */}
-      <DialogContent className="bottom-0 top-auto max-h-[90dvh] translate-y-0 gap-3 overflow-y-auto rounded-t-xl pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:bottom-auto md:top-[50%] md:translate-y-[-50%] md:rounded-lg md:pb-6">
-        <DialogTitle className="pr-10 text-base leading-snug">{showing}</DialogTitle>
+      <DialogContent variant="sheet">
+        <DialogTitle>{showing}</DialogTitle>
+        <DialogDescription className="sr-only">动作示范和说明</DialogDescription>
 
         {original && (
           <p className="text-sm text-muted-foreground">
@@ -88,7 +89,7 @@ export default function ExerciseDemoSheet({ name, original, open, onOpenChange }
             <p className="text-center text-xs text-muted-foreground">示意 · 以 YouTube 真人示范为准</p>
           </div>
         ) : (
-          <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">暂无免费示范图，点下方看 YouTube 示范。</p>
+          <p className="rounded-lg bg-muted p-card-sm text-sm text-muted-foreground">暂无免费示范图，点下方看 YouTube 示范。</p>
         )}
 
         <a

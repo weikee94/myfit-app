@@ -35,17 +35,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4">
-      <div className="absolute right-4 top-4">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center px-gutter">
+      <div className="absolute right-gutter top-gutter">
         <ThemeToggle />
       </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight">MyFit</h1>
+          <h1 className="text-title">MyFit</h1>
           <p className="mt-1 text-sm text-muted-foreground">Triathlon &amp; Strength Tracker</p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-stack">
           <div className="flex flex-col gap-1.5">
             <Label>Email</Label>
             <Input type="email" placeholder="you@example.com" autoComplete="email" {...register("email")} />

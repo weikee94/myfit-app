@@ -6,9 +6,9 @@ import { findStickFigure } from "@/data/stickFigures";
 
 export default function BadmintonPracticePlan() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-stack">
       <div>
-        <h2 className="text-xl font-bold">羽毛球技术练习</h2>
+        <h2 className="text-heading">羽毛球技术练习</h2>
         <p className="text-sm text-muted-foreground">先把准备和架拍连成一个稳定动作，再加入挥拍与击球。</p>
       </div>
 
@@ -17,7 +17,7 @@ export default function BadmintonPracticePlan() {
         if (!spec) return null;
         return (
           <Card key={practice.id}>
-            <CardContent className="flex flex-col gap-4 p-4">
+            <CardContent className="flex flex-col gap-stack">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 gap-3">
                   <span className="font-mono text-sm font-semibold text-strength">{practice.number}</span>
