@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Page, PageHeader } from "@/components/layout/Page";
+import StravaCard from "@/components/integrations/StravaCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 
@@ -58,6 +59,8 @@ export default function ProfilePage() {
           <p className="text-sm">{user?.email}</p>
         </CardContent>
       </Card>
+
+      <StravaCard />
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-section">
         <Card>

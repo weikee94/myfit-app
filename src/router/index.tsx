@@ -18,6 +18,7 @@ import PlanWeekDetailPage from "@/pages/PlanWeekDetailPage";
 import PlanOverviewPage from "@/pages/PlanOverviewPage";
 import PlanManagePage from "@/pages/PlanManagePage";
 import PlanSessionPage from "@/pages/PlanSessionPage";
+import StravaCallbackPage from "@/pages/StravaCallbackPage";
 import TodayPage from "@/pages/TodayPage";
 import RunTrackerPage from "@/pages/RunTrackerPage";
 import BenWorkoutsPage from "@/pages/BenWorkoutsPage";
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
       { path: "/plan/hansons",     element: <HansonsSchedulePage /> },
       { path: "/plan/:week",       element: <PlanWeekPage /> },
       { path: "/profile",          element: <ProfilePage /> },
+      { path: "/integrations/strava/callback", element: <StravaCallbackPage /> },
     ],
   },
 ]);

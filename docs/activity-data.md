@@ -35,13 +35,13 @@ service role, which bypasses RLS.
 - Set `completed = true` for synced activities and `synced_at = now()`.
 - Fill `avg_pace_sec_per_km` for runs when the provider gives a pace; otherwise it is derived from time ÷ distance.
 
-## Planned sport mapping (stage 2)
+## Sport mapping (implemented in `supabase/functions/strava/mapping.ts`; full field table in `docs/strava-setup.md`)
 | Provider sport | `type` |
 |---|---|
 | Run, TrailRun, VirtualRun | `run` |
 | Ride, VirtualRide, GravelRide, MountainBikeRide, EBikeRide | `bike` |
 | Swim | `swim` |
-| WeightTraining, Crossfit, Workout (strength) | `strength` |
+| WeightTraining, Crossfit | `strength` |
 | everything else (Walk, Hike, Yoga, Rowing …) | `other` — the original label stays in `sport_type` |
 
 ## Reading it in the app

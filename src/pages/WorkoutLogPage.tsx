@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { ChevronDown, Play, Plus } from "lucide-react";
@@ -17,6 +17,7 @@ import { cn, sportLabel } from "@/lib/utils";
 import { personalRecords, totals } from "@/lib/progressStats";
 import type { Workout, WorkoutType } from "@/types/workout";
 
+const PAGE_SIZE = 40;
 const TYPES: WorkoutType[] = ["run", "strength", "bike", "swim", "other"];
 const MONTHS = Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), "MMMM"));
 
@@ -59,15 +60,21 @@ export default function WorkoutLogPage() {
   const shown = all.filter((w) =>
     (!type || w.type === type) && (!year || w.date.startsWith(year)) && (!month || w.date.slice(5, 7) === month));
 
+  // Thousands of imported activities: show them a page at a time. Any filter change starts over.
+  const filterKey = `${type}|${year}|${month}`;
+  const [limits, setLimits] = useState<{ key: string; n: number }>({ key: filterKey, n: PAGE_SIZE });
+  const limit = limits.key === filterKey ? limits.n : PAGE_SIZE;
+  const visible = useMemo(() => shown.slice(0, limit), [shown, limit]);
+
   const groups = useMemo(() => {
     const out: { key: string; label: string; items: Workout[] }[] = [];
-    for (const w of shown) {
+    for (const w of visible) {
       const key = w.date.slice(0, 7);
       if (out[out.length - 1]?.key !== key) out.push({ key, label: format(parseISO(w.date), "MMMM yyyy"), items: [] });
       out[out.length - 1].items.push(w);
     }
     return out;
-  }, [shown]);
+  }, [visible]);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -127,6 +134,11 @@ export default function WorkoutLogPage() {
               {g.items.map((w) => <ActivityCard key={w.id} workout={w} />)}
             </Section>
           ))}
+          {shown.length > limit && (
+            <Button variant="outline" onClick={() => setLimits({ key: filterKey, n: limit + PAGE_SIZE })}>
+              Show more ({shown.length - limit} left)
+            </Button>
+          )}
         </>
       )}
     </Page>

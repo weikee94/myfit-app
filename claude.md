@@ -108,6 +108,8 @@ Key strengths of MyFit (per user):
 ## Activity data
 - Synced / imported activities live in `workouts` (+ `workout_streams`, `workout_laps`); see `docs/activity-data.md` for the schema, the idempotent-upsert rule and the Strava / Garmin roadmap. Migration `011` must be applied in Supabase before any sync writes data.
 
+- Strava sync (stage 2): Edge Function `supabase/functions/strava` (secrets + deploy steps in `docs/strava-setup.md`), migration `012`. Tokens live in `integration_secrets`, unreadable from the browser. `npm run check` runs the sync test suite.
+
 ## Design system
 - All visual values are tokens (`src/index.css` → `tailwind.config.js`); see `docs/design-system.md`.
 - Never hard-code colours (hex, `bg-red-500`), radii, font sizes, shadows, z-indexes or arbitrary px values in components —
