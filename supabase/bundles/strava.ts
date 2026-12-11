@@ -156,7 +156,21 @@ var StravaError = class extends Error {
   }
 };
 var StravaUnauthorized = class extends StravaError {
+  constructor(status, message, reason = "unknown") {
+    super(status, message);
+    this.reason = reason;
+  }
 };
+function classifyRefusal(body) {
+  try {
+    const resources = (JSON.parse(body).errors ?? []).map((e) => e.resource);
+    if (resources.includes("Application")) return "credentials";
+    if (resources.includes("AuthorizationCode")) return "code";
+    if (resources.includes("RefreshToken")) return "refresh";
+  } catch {
+  }
+  return "unknown";
+}
 var StravaRateLimited = class extends StravaError {
   constructor(message, retryAfterSec) {
     super(429, message);
@@ -195,7 +209,11 @@ function createStravaClient(cfg) {
       body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, ...params })
     });
     if (res.status === 429) throw new StravaRateLimited("Strava rate limit reached", retryAfterSeconds(res.headers, now()));
-    if (res.status === 400 || res.status === 401) throw new StravaUnauthorized(res.status, "Strava refused the authorization code or refresh token");
+    if (res.status === 400 || res.status === 401) {
+      const body2 = await res.text().catch(() => "");
+      console.error(`strava refused the ${params.grant_type} request (${res.status}): ${body2.slice(0, 300)}`);
+      throw new StravaUnauthorized(res.status, "Strava refused the authorization code or refresh token", classifyRefusal(body2));
+    }
     const body = await json(res);
     return {
       tokens: { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: body.expires_at },
@@ -422,8 +440,14 @@ function createHandler(deps) {
         try {
           exchanged = await strava.exchangeCode(code);
         } catch (e) {
-          if (e instanceof StravaUnauthorized) throw new ApiError(400, "Strava did not accept that authorization. Try connecting again.");
-          throw e;
+          if (!(e instanceof StravaUnauthorized)) throw e;
+          if (e.reason === "credentials") {
+            throw new ApiError(500, "Strava rejected this app's credentials. Check the STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET function secrets (copy them again from strava.com/settings/api, with no spaces) and try again.");
+          }
+          if (e.reason === "code") {
+            throw new ApiError(400, "That Strava authorization was already used or has expired. Go back to Profile and tap Connect Strava again \u2014 don't refresh this page.");
+          }
+          throw new ApiError(400, "Strava did not accept that authorization. Try connecting again.");
         }
         const athlete = exchanged.athlete;
         if (!athlete) throw new ApiError(502, "Strava did not return the athlete");

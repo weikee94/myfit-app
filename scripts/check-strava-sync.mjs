@@ -43,7 +43,7 @@ try {
       streams: new Map(),
       validTokens: new Set(),
       refreshCount: 0, calls: [], subscriptions: [], deauthorized: 0,
-      rateLimitAtListCall: null, listCalls: 0, revokeRefresh: false, tokenSeq: 0,
+      rateLimitAtListCall: null, listCalls: 0, revokeRefresh: false, tokenSeq: 0, tokenFailure: null,
       athletes: { 'code-A': { id: 9001, firstname: 'Ann', lastname: 'Runner' }, 'code-B': { id: 9002, firstname: 'Bob' } },
     };
     const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -55,6 +55,7 @@ try {
         const p = new URLSearchParams(init.body);
         assert.equal(p.get('client_id'), '12345'); assert.equal(p.get('client_secret'), SECRET);
         if (p.get('grant_type') === 'authorization_code') {
+          if (s.tokenFailure) return json(s.tokenFailure.body, s.tokenFailure.status);
           const athlete = s.athletes[p.get('code')];
           if (!athlete) return json({ message: 'Bad Request' }, 400);
           const access = `access-${++s.tokenSeq}`; s.validTokens.add(access);
@@ -328,6 +329,22 @@ try {
     await t.connect();                                              // Ann connects athlete 9001
     const bob = await t.connect({ jwt: 'jwt-bob', code: 'code-A' }); // Bob tries the same athlete
     assert.equal(bob.status, 409);
+  });
+
+  await check('connect explains WHY Strava refused: wrong app credentials vs a used / expired code', async () => {
+    const t = setup();
+    const state = async () => new URL((await t.call({ action: 'authorize-url', redirectUri: REDIRECT })).body.url).searchParams.get('state');
+    const go = async (failure) => { t.strava.tokenFailure = failure; return t.call({ action: 'connect', code: 'code-A', state: await state(), scope: 'read,activity:read_all' }); };
+    const creds = await go({ status: 401, body: { message: 'Authorization Error', errors: [{ resource: 'Application', field: '', code: 'invalid' }] } });
+    assert.equal(creds.status, 500); assert.match(creds.body.error, /STRAVA_CLIENT_SECRET/); assert.match(creds.body.error, /credentials/);
+    const spent = await go({ status: 400, body: { message: 'Bad Request', errors: [{ resource: 'AuthorizationCode', field: 'code', code: 'invalid' }] } });
+    assert.equal(spent.status, 400); assert.match(spent.body.error, /already used or has expired/);
+    const other = await go({ status: 400, body: { message: 'Bad Request' } });
+    assert.equal(other.status, 400); assert.match(other.body.error, /did not accept/);
+    assert.equal(t.store.secrets.size, 0, 'nothing stored after any refusal');
+    const { classifyRefusal } = await server.ssrLoadModule('/supabase/functions/strava/strava-api.ts');
+    assert.equal(classifyRefusal('not json'), 'unknown'); assert.equal(classifyRefusal('{}'), 'unknown');
+    assert.equal(classifyRefusal(JSON.stringify({ errors: [{ resource: 'RefreshToken' }] })), 'refresh');
   });
 
   console.log('tokens, limits, revocation');
