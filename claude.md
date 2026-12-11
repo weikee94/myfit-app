@@ -105,4 +105,9 @@ Key strengths of MyFit (per user):
   Attribution lives in `THIRD_PARTY_NOTICES.md`. The library now exceeds Supabase's 1000-row cap, so `fetchExercises` pages.
 - Test both library browsing and live active workout flows when touching exercise visuals.
 
+## Design system
+- All visual values are tokens (`src/index.css` → `tailwind.config.js`); see `docs/design-system.md`.
+- Never hard-code colours (hex, `bg-red-500`), radii, font sizes, shadows, z-indexes or arbitrary px values in components —
+  `npm run lint` fails on them. Add a token instead. Start pages with `<Page>` + `<PageHeader>`; reuse `Card`, `Section`, `Chip`, `Stat`.
+
 Happy building 💪

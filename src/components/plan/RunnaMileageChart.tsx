@@ -1,4 +1,5 @@
 import { Bar, CartesianGrid, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CHART } from "@/lib/chartTheme";
 import { RUNNA_MAIN } from "@/data/plans/runnaMain";
 
 type BarKind = "actual" | "planned" | "cutback" | "peak";
@@ -40,12 +41,12 @@ export default function RunnaMileageChart() {
     <div className="flex flex-col gap-2">
       <ResponsiveContainer width="100%" height={200}>
         <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} className="text-border" stroke="currentColor" />
-          <XAxis dataKey="week" interval={0} tick={{ fontSize: 10, fill: "currentColor" }} className="text-muted-foreground" stroke="currentColor" />
-          <YAxis tick={{ fontSize: 10, fill: "currentColor" }} className="text-muted-foreground" stroke="currentColor" />
+          <CartesianGrid {...CHART.grid} vertical={false} />
+          <XAxis {...CHART.axis} dataKey="week" interval={0} />
+          <YAxis {...CHART.axis} />
           <Tooltip
             labelFormatter={(w) => `第 ${w} 周`}
-            contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
+            {...CHART.tooltip}
           />
           <Bar dataKey="km" name="周跑量 km" radius={[3, 3, 0, 0]}>
             {data.map((d) => <Cell key={d.week} fill="currentColor" className={BAR_CLASS[d.kind]} />)}

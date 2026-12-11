@@ -1,12 +1,19 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { format } from "date-fns";
-import { ArrowLeft, Check, Gauge, Play } from "lucide-react";
+import { Check, Gauge, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/state";
+import { Stat } from "@/components/ui/stat";
+import FloatingActions from "@/components/layout/FloatingActions";
+import { Page, PageHeader } from "@/components/layout/Page";
+import { Section } from "@/components/layout/Section";
 import { ChangeLine, DayExtras, MarkBadges } from "@/components/plan/RunnaDayDetail";
 import { useAuth } from "@/hooks/useAuth";
 import { useAllCompletedWorkouts, useCreateWorkout } from "@/hooks/useWorkouts";
 import { RUNNA_MARATHON_PLAN } from "@/data/plans/runnaMarathon";
+import { cn } from "@/lib/utils";
 import { RUN_TYPES, buildPlanWeeks, durationRange, findSession, targetPace } from "@/lib/runnaPlan";
 import { useLiveRun } from "@/store/liveRunStore";
 
@@ -24,10 +31,12 @@ export default function PlanSessionPage() {
 
   if (!s) {
     return (
-      <div className="flex flex-col items-center gap-3 py-16 text-center">
-        <p className="text-muted-foreground">{isLoading ? "Loading…" : "Workout not found."}</p>
-        <Button variant="outline" onClick={() => navigate("/today")}>Back to Today</Button>
-      </div>
+      <Page>
+        <PageHeader onBack={() => navigate(-1)} />
+        <EmptyState action={<Button variant="outline" onClick={() => navigate("/today")}>Back to Today</Button>}>
+          {isLoading ? "Loading…" : "Workout not found."}
+        </EmptyState>
+      </Page>
     );
   }
 
@@ -58,49 +67,39 @@ export default function PlanSessionPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 pb-40">
-      <div>
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back"><ArrowLeft className="h-5 w-5" /></Button>
-      </div>
+    <Page>
+      <PageHeader onBack={() => navigate(-1)} />
 
-      <div className="overflow-hidden rounded-3xl p-6 text-white shadow-sm" style={{ background: meta.gradient }}>
-        <p className="text-sm font-semibold uppercase tracking-wide opacity-90">Week {s.week} · {meta.label}</p>
-        <p className="mt-1 text-3xl font-black leading-tight">{title}</p>
-        <p className="mt-2 opacity-90">{format(s.date, "EEEE, MMM d")}{duration && ` · ${duration}`}</p>
+      <div className={cn("rounded-hero p-card text-hero-foreground", meta.gradient)}>
+        <p className="eyebrow text-hero-foreground/90">Week {s.week} · {meta.label}</p>
+        <p className="mt-1 text-title">{title}</p>
+        <p className="mt-2 text-hero-foreground/90">{format(s.date, "EEEE, MMM d")}{duration && ` · ${duration}`}</p>
         {s.done && (
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/25 px-3 py-1 text-sm font-semibold">
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-hero-foreground/25 px-3 py-1 text-sm font-semibold">
             <Check className="h-4 w-4" strokeWidth={3} /> Completed
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-stack">
         {s.km !== undefined && (
-          <div className="rounded-2xl border bg-card p-4">
-            <p className="text-sm text-muted-foreground">Distance</p>
-            <p className="text-2xl font-bold tabular-nums">{s.km} km</p>
-          </div>
+          <Card><CardContent><Stat label="Distance">{s.km} km</Stat></CardContent></Card>
         )}
         {duration && (
-          <div className="rounded-2xl border bg-card p-4">
-            <p className="text-sm text-muted-foreground">Estimated time</p>
-            <p className="text-xl font-bold tabular-nums leading-8">{duration}</p>
-          </div>
+          <Card><CardContent><Stat label="Estimated time" size="sm">{duration}</Stat></CardContent></Card>
         )}
       </div>
 
       {pace && (
-        <div className="flex items-center gap-4 rounded-2xl border bg-card p-4">
-          <Gauge className="h-8 w-8 shrink-0" style={{ color: meta.color }} />
-          <div>
-            <p className="text-sm text-muted-foreground">Target pace · {pace.label}</p>
-            <p className="text-2xl font-bold tabular-nums">{pace.pace}</p>
-          </div>
-        </div>
+        <Card>
+          <CardContent className="flex items-center gap-4">
+            <Gauge className={cn("h-8 w-8 shrink-0", meta.text)} />
+            <Stat label={`Target pace · ${pace.label}`}>{pace.pace}</Stat>
+          </CardContent>
+        </Card>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">About this workout</h2>
+      <Section title="About this workout">
         <p className="text-muted-foreground">{meta.about}</p>
         {isRun && <MarkBadges marks={s.day.marks} />}
         {isRun && <ChangeLine day={s.day} />}
@@ -113,21 +112,21 @@ export default function PlanSessionPage() {
         <Link to={`/plan/week/${s.week}#${s.id}`} className="text-sm font-medium text-muted-foreground underline-offset-2 hover:underline">
           View week {s.week} →
         </Link>
-      </section>
+      </Section>
 
-      <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-2xl flex-col gap-2 px-4 md:bottom-6">
+      <FloatingActions>
         {error && <p className="text-center text-sm text-destructive">{error}</p>}
         {isRun && (
-          <Button className="h-14 rounded-full text-lg" onClick={() => navigate(liveStatus === "idle" ? `/run?session=${s.id}` : "/run")}>
-            <Play className="mr-2 h-5 w-5 fill-current" /> {liveStatus === "idle" ? "Start run" : "Return to run"}
+          <Button size="lg" className="shadow-float" onClick={() => navigate(liveStatus === "idle" ? `/run?session=${s.id}` : "/run")}>
+            <Play className="h-5 w-5 fill-current" /> {liveStatus === "idle" ? "Start run" : "Return to run"}
           </Button>
         )}
         {!s.done && (
-          <Button variant={isRun ? "outline" : "default"} className={isRun ? "h-12 rounded-full bg-background text-base" : "h-14 rounded-full text-lg"} disabled={create.isPending} onClick={markDone}>
-            <Check className="mr-2 h-5 w-5" /> {create.isPending ? "Saving…" : "Mark as done"}
+          <Button size="lg" variant={isRun ? "outline" : "default"} className="shadow-float" disabled={create.isPending} onClick={markDone}>
+            <Check className="h-5 w-5" /> {create.isPending ? "Saving…" : "Mark as done"}
           </Button>
         )}
-      </div>
-    </div>
+      </FloatingActions>
+    </Page>
   );
 }

@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import SessionSquare from "./SessionSquare";
 import WeekProgress from "./WeekProgress";
 import { cn } from "@/lib/utils";
@@ -19,19 +20,13 @@ const WeekCard = forwardRef<HTMLDivElement, Props>(({ week, current }, ref) => {
   }
 
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "scroll-mt-20 rounded-3xl bg-card shadow-sm",
-        current ? "border-2 border-foreground" : "border border-border",
-      )}
-    >
-      <Link to={`/plan/week/${week.week}`} className="flex flex-col gap-4 p-5 pb-4">
+    <Card ref={ref} selected={current} className="scroll-mt-topbar-clear">
+      <Link to={`/plan/week/${week.week}`} className="flex flex-col gap-4 p-card pb-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-sm text-muted-foreground">{weekRangeLabel(week)}</p>
             <div className="flex items-center gap-2">
-              <p className="text-3xl font-bold">Week {week.week}</p>
+              <p className="text-title">Week {week.week}</p>
               {week.peak && <Badge variant="run">Peak</Badge>}
               {week.cutback && <Badge variant="secondary">Cutback</Badge>}
             </div>
@@ -42,18 +37,18 @@ const WeekCard = forwardRef<HTMLDivElement, Props>(({ week, current }, ref) => {
       </Link>
 
       {current && week.sessions.length > 0 && (
-        <div className="mx-5 divide-y border-t">
+        <div className="mx-card divide-y border-t">
           {[...byDay.entries()].map(([key, sessions]) => {
             const today = isToday(sessions[0].date);
             return (
               <div key={key} className="flex items-center gap-4 py-2">
-                <span className={cn("w-10 shrink-0", today && "font-bold")}>{format(sessions[0].date, "EEE")}</span>
+                <span className={cn("w-10 shrink-0", today && "font-semibold")}>{format(sessions[0].date, "EEE")}</span>
                 <div className="flex min-w-0 flex-1 flex-col">
                   {sessions.map((s) => (
-                    <Link key={s.id} to={`/plan/week/${week.week}#${s.id}`} className="flex min-h-12 items-center gap-3 rounded-md hover:bg-accent/40">
+                    <Link key={s.id} to={`/plan/week/${week.week}#${s.id}`} className="flex min-h-12 items-center gap-3 rounded-md hover:bg-accent/50">
                       <SessionSquare type={s.type} done={s.done} />
-                      <span className={cn("min-w-0 flex-1 truncate", today && "font-bold")}>{s.title}</span>
-                      {s.km !== undefined && <span className={cn("tabular-nums", today && "font-bold")}>{s.km}km</span>}
+                      <span className={cn("min-w-0 flex-1 truncate", today && "font-semibold")}>{s.title}</span>
+                      {s.km !== undefined && <span className={cn("tabular-nums", today && "font-semibold")}>{s.km}km</span>}
                       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                     </Link>
                   ))}
@@ -64,7 +59,7 @@ const WeekCard = forwardRef<HTMLDivElement, Props>(({ week, current }, ref) => {
         </div>
       )}
       {current && <div className="h-3" />}
-    </div>
+    </Card>
   );
 });
 WeekCard.displayName = "WeekCard";

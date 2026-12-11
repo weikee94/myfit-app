@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Page, PageHeader } from "@/components/layout/Page";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 
@@ -48,25 +49,25 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-bold">Profile</h2>
+    <Page>
+      <PageHeader title="Profile" />
 
       <Card>
-        <CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-muted-foreground">Account</CardTitle></CardHeader>
-        <CardContent className="pb-4">
+        <CardHeader><CardTitle>Account</CardTitle></CardHeader>
+        <CardContent>
           <p className="text-sm">{user?.email}</p>
         </CardContent>
       </Card>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-section">
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-muted-foreground">Personal</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          <CardHeader><CardTitle>Personal</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-stack">
             <div className="flex flex-col gap-1.5">
               <Label>Name</Label>
               <Input placeholder="Your name" {...register("full_name")} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-stack">
               <div className="flex flex-col gap-1.5">
                 <Label>Weight (kg)</Label>
                 <Input type="number" step="0.1" placeholder="70" {...register("weight_kg", { valueAsNumber: true })} />
@@ -80,9 +81,9 @@ export default function ProfilePage() {
         </Card>
 
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-muted-foreground">Triathlon Metrics</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-3">
+          <CardHeader><CardTitle>Triathlon Metrics</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-stack">
+            <div className="grid grid-cols-2 gap-stack">
               <div className="flex flex-col gap-1.5">
                 <Label>FTP (watts)</Label>
                 <Input type="number" placeholder="220" {...register("ftp_watts", { valueAsNumber: true })} />
@@ -107,6 +108,6 @@ export default function ProfilePage() {
       <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => signOut()}>
         Sign Out
       </Button>
-    </div>
+    </Page>
   );
 }

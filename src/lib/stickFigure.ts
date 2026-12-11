@@ -200,12 +200,12 @@ export function stickFigureSvg(spec: StickFigureSpec, opts: { keyframe?: number;
       <stop stop-color="hsl(var(--athlete-shade))"/><stop offset="0.45" stop-color="hsl(var(--athlete-body))"/><stop offset="0.75" stop-color="hsl(var(--athlete-light))"/><stop offset="1" stop-color="hsl(var(--athlete-body))"/>
     </linearGradient>
     <radialGradient id="${id}-head" cx="68%" cy="25%" r="80%"><stop stop-color="hsl(var(--athlete-light))"/><stop offset="0.6" stop-color="hsl(var(--athlete-body))"/><stop offset="1" stop-color="hsl(var(--athlete-shade))"/></radialGradient>
-    <linearGradient id="${id}-muscle"><stop stop-color="#db655e"/><stop offset="0.55" stop-color="#ff9785"/><stop offset="1" stop-color="#f2786c"/></linearGradient>
+    <linearGradient id="${id}-muscle"><stop stop-color="hsl(var(--athlete-muscle-dark))"/><stop offset="0.55" stop-color="hsl(var(--athlete-muscle-light))"/><stop offset="1" stop-color="hsl(var(--athlete-muscle))"/></linearGradient>
     <radialGradient id="${id}-shadow"><stop stop-color="hsl(var(--athlete-shade))" stop-opacity="0.3"/><stop offset="1" stop-color="hsl(var(--athlete-shade))" stop-opacity="0"/></radialGradient>
   </defs>`;
-  const far = "hsl(var(--athlete-far, 271 22% 58%))";
-  const neutral = "hsl(var(--muted-foreground, 0 0% 42%))";
-  const stage = "hsl(var(--athlete-stage, 271 45% 97%))";
+  const far = "hsl(var(--athlete-far))";
+  const neutral = "hsl(var(--muted-foreground))";
+  const stage = "hsl(var(--athlete-stage))";
   const limb = (pick: (j: Joints) => Point[], color = near, width = 4.2, outline = false) => {
     const path = (stroke: string, strokeWidth: number) =>
       `<polyline fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" points="${points(pick(frames[0]))}">${animate("points", frames.map((j) => points(pick(j))))}</polyline>`;

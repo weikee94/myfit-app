@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, PlayCircle } from "lucide-react";
+import { PlayCircle } from "lucide-react";
 import ExerciseDemoSheet from "@/components/exercise/ExerciseDemoSheet";
-import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/layout/Page";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlanNoteBlock } from "@/components/plan/PlanSessionCard";
 import { cn } from "@/lib/utils";
 import { BEN_WORKOUTS as ben, timestampUrl, type BenMove, type BenMoveStatus } from "@/data/plans/benWorkouts";
 
-const SECTION_LABEL = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 const STATUS: Record<BenMoveStatus, { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }> = {
   keep:     { label: "✅ 保留", variant: "secondary" },
@@ -41,7 +40,7 @@ function MoveRow({ move: m, videoUrl }: { move: BenMove; videoUrl: string }) {
       {/* Name block opens the demo; the timestamp link stays a separate tap target */}
       <button type="button" onClick={() => setOpen(true)} className="min-h-11 min-w-0 flex-1 rounded-md text-left transition-colors active:bg-accent md:min-h-0">
         <p className={cn("inline text-sm", m.highlight && "font-semibold", skipped && "line-through")}>{m.name}</p>
-        <PlayCircle className="ml-1.5 inline h-3.5 w-3.5 align-[-2px] text-muted-foreground" aria-hidden />
+        <PlayCircle className="ml-1.5 inline h-3.5 w-3.5 align-text-bottom text-muted-foreground" aria-hidden />
         {m.trains && <p className="text-sm text-muted-foreground">{m.trains}</p>}
       </button>
       {m.duration && <span className="shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">{m.duration}</span>}
@@ -64,22 +63,19 @@ export default function BenWorkoutsPage() {
   const { circuit, core } = ben;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}><ArrowLeft className="h-4 w-4" /></Button>
-        <h2 className="flex-1 text-xl font-bold">Ben 专属 · 两套</h2>
-        <Badge variant="strength">跟练</Badge>
-      </div>
+    <Page>
+      <PageHeader
+        title="Ben 专属 · 两套"
+        subtitle={ben.subtitle}
+        onBack={() => navigate(-1)}
+        actions={<Badge variant="strength">跟练</Badge>}
+      />
+      <p className="text-sm">{ben.intro}</p>
 
-      <div className="-mt-2 flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">{ben.subtitle}</p>
-        <p className="text-sm">{ben.intro}</p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-stack">
         {ben.overview.map((o) => (
           <Card key={o.name}>
-            <CardContent className="flex flex-col gap-1 p-3 text-sm">
+            <CardContent className="flex flex-col gap-1 p-card-sm text-sm">
               <p className="font-semibold">{o.name}</p>
               <p className={cn("font-medium", o.hard ? "text-destructive" : "text-run")}>疲劳 · {o.fatigue}</p>
               <p className="text-sm text-muted-foreground">{o.slot}</p>
@@ -88,21 +84,21 @@ export default function BenWorkoutsPage() {
           </Card>
         ))}
       </div>
-      <p className="-mt-2 text-sm font-medium">{ben.overviewNote}</p>
+      <p className="text-sm font-medium">{ben.overviewNote}</p>
 
       {/* ① Strength circuit */}
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
+        <CardContent className="flex flex-col gap-stack">
           <h3 className="font-semibold">{circuit.title}</h3>
 
-          <p className={SECTION_LABEL}>原版（照搬版本）</p>
+          <p className="eyebrow">原版（照搬版本）</p>
           <p className="-mt-2 text-sm text-muted-foreground">{circuit.original.format}</p>
           <MoveList moves={circuit.original.moves} videoUrl={circuit.videoUrl} />
 
-          <p className={SECTION_LABEL}>两处必改</p>
+          <p className="eyebrow">两处必改</p>
           {circuit.changes.map((c) => <PlanNoteBlock key={c.title} note={{ kind: "reason", ...c }} />)}
 
-          <p className={SECTION_LABEL}>改后版本 · {circuit.modified.duration}</p>
+          <p className="eyebrow">改后版本 · {circuit.modified.duration}</p>
           <p className="-mt-2 text-sm">{circuit.modified.intro}</p>
           <MoveList moves={circuit.modified.moves} />
           <p className="text-sm text-muted-foreground">{circuit.modified.format}</p>
@@ -111,13 +107,13 @@ export default function BenWorkoutsPage() {
 
       {/* ② Core workout */}
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
+        <CardContent className="flex flex-col gap-stack">
           <h3 className="font-semibold">{core.title}</h3>
           <p className="text-sm text-muted-foreground">{core.structure}</p>
 
           {core.groups.map((g) => (
             <div key={g.name} className="flex flex-col gap-1.5">
-              <p className={SECTION_LABEL}>{g.name}</p>
+              <p className="eyebrow">{g.name}</p>
               <MoveList moves={g.moves} videoUrl={core.videoUrl} />
             </div>
           ))}
@@ -126,7 +122,7 @@ export default function BenWorkoutsPage() {
           <PlanNoteBlock note={{ kind: "keep", text: core.dGroupNote }} />
           <PlanNoteBlock note={{ kind: "callout", text: core.tip }} />
 
-          <p className={SECTION_LABEL}>{core.followAlong.title}</p>
+          <p className="eyebrow">{core.followAlong.title}</p>
           <p className="-mt-2 text-sm">{core.followAlong.intro}</p>
           <div className="divide-y rounded-lg border">
             {core.followAlong.rows.map((r) => (
@@ -142,8 +138,8 @@ export default function BenWorkoutsPage() {
 
       {/* When to use which */}
       <Card>
-        <CardContent className="p-4">
-          <p className={cn(SECTION_LABEL, "mb-2")}>什么时候用哪套</p>
+        <CardContent>
+          <p className="eyebrow mb-2">什么时候用哪套</p>
           <div className="divide-y rounded-lg border">
             {ben.usage.map((u) => (
               <div key={u.situation} className="flex flex-col gap-0.5 px-3 py-2 text-sm">
@@ -158,12 +154,12 @@ export default function BenWorkoutsPage() {
 
       {/* Fatigue */}
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4">
-          <p className={SECTION_LABEL}>{ben.fatigueHeading}</p>
+        <CardContent className="flex flex-col gap-stack">
+          <p className="eyebrow">{ben.fatigueHeading}</p>
           <PlanNoteBlock note={{ kind: "warning", ...ben.fatigue[0] }} />
           <PlanNoteBlock note={{ kind: "keep", ...ben.fatigue[1] }} />
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

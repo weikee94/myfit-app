@@ -42,7 +42,7 @@ function ExerciseLine({ exercise }: { exercise: PlanExercise }) {
           <>
             <span className={cn(highlight && "font-semibold")}>{name}</span>
             {change === "modify" && (
-              <span className="rounded bg-strength/15 px-1.5 text-xs font-medium text-strength">{note}</span>
+              <span className="rounded-sm bg-strength/15 px-1.5 text-xs font-medium text-strength">{note}</span>
             )}
           </>
         )}
@@ -72,7 +72,7 @@ export default function PlanSessionCard({ session }: { session: PlanSession }) {
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-3 p-4">
+      <CardContent className="flex flex-col gap-stack">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{dayLabel}</p>

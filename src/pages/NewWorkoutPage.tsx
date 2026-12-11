@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { Page, PageHeader } from "@/components/layout/Page";
 import WorkoutTypeSelector from "@/components/workout/WorkoutTypeSelector";
 import EnduranceWorkoutForm from "@/components/workout/EnduranceWorkoutForm";
 import ActiveWorkoutPanel from "@/components/workout/ActiveWorkoutPanel";
@@ -21,7 +23,7 @@ export default function NewWorkoutPage() {
     const workout = await createWorkout.mutateAsync({
       user_id:    user.id,
       type:       "strength",
-      date:       new Date().toISOString().split("T")[0],
+      date:       format(new Date(), "yyyy-MM-dd"),
       completed:  false,
       started_at: new Date().toISOString(),
     });
@@ -41,33 +43,30 @@ export default function NewWorkoutPage() {
 
   if (session.isActive) {
     return (
-      <div className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">Active Session</h2>
+      <Page>
+        <PageHeader title="Active Session" />
         <ActiveWorkoutPanel />
-      </div>
+      </Page>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="mb-1 text-xl font-bold">New Workout</h2>
-        <p className="text-sm text-muted-foreground">Select a type to get started.</p>
-      </div>
+    <Page>
+      <PageHeader title="New Workout" subtitle="Select a type to get started." onBack={() => navigate(-1)} />
 
       <WorkoutTypeSelector value={type} onChange={setType} />
 
       {type === "strength" ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-stack">
           <p className="text-sm text-muted-foreground">
             Start a live session and log sets as you train.
           </p>
           <button
             onClick={handleStartStrength}
             disabled={createWorkout.isPending}
-            className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-strength/40 text-strength transition-colors hover:bg-strength/10 active:bg-strength/10"
+            className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-strength/40 text-strength transition-colors hover:bg-strength/10 active:bg-strength/10"
           >
-            <span className="text-3xl">🏋️</span>
+            <span className="text-display-sm">🏋️</span>
             <span className="font-medium">{createWorkout.isPending ? "Starting…" : "Start Strength Session"}</span>
           </button>
         </div>
@@ -78,6 +77,6 @@ export default function NewWorkoutPage() {
           isLoading={createWorkout.isPending}
         />
       )}
-    </div>
+    </Page>
   );
 }

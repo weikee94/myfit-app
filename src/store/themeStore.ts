@@ -5,8 +5,6 @@ export type Theme = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "myfit-theme";
 
-const THEME_COLORS = { light: "#ffffff", dark: "#0a0a0a" } as const;
-
 function prefersDark() {
   return (
     typeof window !== "undefined" &&
@@ -22,9 +20,13 @@ export function applyTheme(theme: Theme) {
   if (typeof document === "undefined") return;
   const resolved = resolveTheme(theme);
   document.documentElement.classList.toggle("dark", resolved === "dark");
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", THEME_COLORS[resolved]);
+  // Browser chrome follows the page background token (read after the class switch applied it).
+  const background = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+  if (background) {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", `hsl(${background})`);
+  }
 }
 
 interface ThemeState {

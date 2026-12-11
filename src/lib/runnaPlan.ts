@@ -12,14 +12,16 @@ export const TOTAL_WEEKS = 17;
 
 export type RunType = "easy" | "intervals" | "tempo" | "hills" | "long" | "race" | "strength";
 
-export const RUN_TYPES: Record<RunType, { label: string; gradient: string; color: string; about: string }> = {
-  easy:      { label: "Easy Run",  color: "#84cc16", gradient: "linear-gradient(135deg,#65a30d,#facc15)", about: "Conversational pace (E 6:45–7:10/km). Builds the aerobic base and recovers between hard days. Most of the weekly volume." },
-  intervals: { label: "Intervals", color: "#ef4444", gradient: "linear-gradient(135deg,#dc2626,#f97316)", about: "Short, fast repeats with recoveries (mile, 1km, on/off, fartlek). Raise VO₂max and running economy." },
-  tempo:     { label: "Tempo",     color: "#f59e0b", gradient: "linear-gradient(135deg,#f97316,#facc15)", about: "Comfortably hard, sustained efforts (T 5:20–5:30/km), including progressive and over/under runs. Lift the lactate threshold." },
-  hills:     { label: "Hills",     color: "#15803d", gradient: "linear-gradient(135deg,#14532d,#4ade80)", about: "Uphill repeats for leg strength and power with low impact. On flat ground, use the no-hill alternative in the session details." },
-  long:      { label: "Long Run",  color: "#8b5cf6", gradient: "linear-gradient(135deg,#a855f7,#6d28d9)", about: "The key marathon session (L 6:30–7:00/km). Builds endurance and is where fueling and race pace get rehearsed." },
-  race:      { label: "Race",      color: "#dc2626", gradient: "linear-gradient(135deg,#7f1d1d,#ef4444)", about: "Race day." },
-  strength:  { label: "Strength",  color: "#2563eb", gradient: "linear-gradient(135deg,#3b82f6,#1e3a8a)", about: "Runner-specific strength to stay robust under the mileage." },
+// Colours are the --plan-* tokens (src/index.css); the class names are spelled out so Tailwind can see them.
+//   text → coloured text/icon   solid → flat fill (dots)   gradient → bars, squares, hero
+export const RUN_TYPES: Record<RunType, { label: string; text: string; solid: string; gradient: string; about: string }> = {
+  easy:      { label: "Easy Run",  text: "text-plan-easy",      solid: "bg-plan-easy",      gradient: "bg-plan-easy-gradient",      about: "Conversational pace (E 6:45–7:10/km). Builds the aerobic base and recovers between hard days. Most of the weekly volume." },
+  intervals: { label: "Intervals", text: "text-plan-intervals", solid: "bg-plan-intervals", gradient: "bg-plan-intervals-gradient", about: "Short, fast repeats with recoveries (mile, 1km, on/off, fartlek). Raise VO₂max and running economy." },
+  tempo:     { label: "Tempo",     text: "text-plan-tempo",     solid: "bg-plan-tempo",     gradient: "bg-plan-tempo-gradient",     about: "Comfortably hard, sustained efforts (T 5:20–5:30/km), including progressive and over/under runs. Lift the lactate threshold." },
+  hills:     { label: "Hills",     text: "text-plan-hills",     solid: "bg-plan-hills",     gradient: "bg-plan-hills-gradient",     about: "Uphill repeats for leg strength and power with low impact. On flat ground, use the no-hill alternative in the session details." },
+  long:      { label: "Long Run",  text: "text-plan-long",      solid: "bg-plan-long",      gradient: "bg-plan-long-gradient",      about: "The key marathon session (L 6:30–7:00/km). Builds endurance and is where fueling and race pace get rehearsed." },
+  race:      { label: "Race",      text: "text-plan-race",      solid: "bg-plan-race",      gradient: "bg-plan-race-gradient",      about: "Race day." },
+  strength:  { label: "Strength",  text: "text-plan-strength",  solid: "bg-plan-strength",  gradient: "bg-plan-strength-gradient",  about: "Runner-specific strength to stay robust under the mileage." },
 };
 
 export function runType(run: RunnaRun): RunType {

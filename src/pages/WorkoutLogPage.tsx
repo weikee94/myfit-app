@@ -1,9 +1,14 @@
-import { Fragment, useMemo } from "react";
+import { useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { ChevronDown, Play, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { chipVariants } from "@/components/ui/variants";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ActivityCard from "@/components/activity/ActivityCard";
+import { Page, PageHeader } from "@/components/layout/Page";
+import { Section, SectionStack } from "@/components/layout/Section";
 import ActivityTrend from "@/components/progress/ActivityTrend";
 import PersonalRecords from "@/components/progress/PersonalRecords";
 import AllTimeStats from "@/components/progress/AllTimeStats";
@@ -15,17 +20,15 @@ import type { Workout, WorkoutType } from "@/types/workout";
 const TYPES: WorkoutType[] = ["run", "strength", "bike", "swim"];
 const MONTHS = Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), "MMMM"));
 
-function FilterPill({ label, value, options, onChange }: {
+// A chip that opens a native select (so phones get their own picker).
+function FilterChip({ label, value, options, onChange }: {
   label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void;
 }) {
   const active = value !== "";
   return (
-    <label className={cn(
-      "relative flex shrink-0 items-center rounded-full border px-4 py-2 text-sm font-medium",
-      active ? "border-foreground bg-foreground text-background" : "bg-card",
-    )}>
-      <span className="pointer-events-none pr-5">{active ? options.find((o) => o.value === value)?.label : label}</span>
-      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4" />
+    <label className={cn(chipVariants({ active }), "relative")}>
+      <span className="pointer-events-none">{active ? options.find((o) => o.value === value)?.label : label}</span>
+      <ChevronDown className="pointer-events-none h-4 w-4" />
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0">
         <option value="">All</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -75,69 +78,57 @@ export default function WorkoutLogPage() {
   const runs = useMemo(() => completed.filter((w) => w.type === "run"), [completed]);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold">Activities</h2>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/run")} aria-label="Start a run"><Play className="h-5 w-5" /></Button>
-          <Button variant="ghost" size="icon" onClick={() => navigate("/workouts/new")} aria-label="Log a workout"><Plus className="h-6 w-6" /></Button>
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        title="Activities"
+        actions={
+          <>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/run")} aria-label="Start a run"><Play className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/workouts/new")} aria-label="Log a workout"><Plus className="h-6 w-6" /></Button>
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-2 border-b">
-        {(["workouts", "performance"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => set("tab", t === "workouts" ? "" : t)}
-            className={cn("-mb-px border-b-2 py-3 text-base font-semibold capitalize",
-              tab === t ? "border-foreground" : "border-transparent text-muted-foreground")}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <Tabs value={tab} onValueChange={(t) => set("tab", t === "workouts" ? "" : t)}>
+        <TabsList variant="underline">
+          <TabsTrigger value="workouts">Workouts</TabsTrigger>
+          <TabsTrigger value="performance">Performance</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {tab === "performance" ? (
-        <div className="flex flex-col">
+        <SectionStack>
           <ActivityTrend workouts={completed} />
-          <div className="-mx-4 my-8 h-2 bg-muted" aria-hidden />
           <PersonalRecords records={personalRecords(runs)} />
-          <div className="-mx-4 my-8 h-2 bg-muted" aria-hidden />
           <AllTimeStats totals={totals(completed)} />
-          <Link to="/progress" className="mt-8 text-center font-medium underline-offset-2 hover:underline">See all progress →</Link>
-        </div>
+          <Link to="/progress" className="text-center font-medium underline-offset-2 hover:underline">See all progress →</Link>
+        </SectionStack>
       ) : (
         <>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            <FilterPill label="Workout Type" value={type} onChange={(v) => set("type", v)} options={TYPES.map((t) => ({ value: t, label: sportLabel(t) }))} />
-            <FilterPill label="Year" value={year} onChange={(v) => set("year", v)} options={years.map((y) => ({ value: y, label: y }))} />
-            <FilterPill label="Month" value={month} onChange={(v) => set("month", v)} options={MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m }))} />
+          <div className="-mx-gutter flex gap-2 overflow-x-auto px-gutter pb-1">
+            <FilterChip label="Workout Type" value={type} onChange={(v) => set("type", v)} options={TYPES.map((t) => ({ value: t, label: sportLabel(t) }))} />
+            <FilterChip label="Year" value={year} onChange={(v) => set("year", v)} options={years.map((y) => ({ value: y, label: y }))} />
+            <FilterChip label="Month" value={month} onChange={(v) => set("month", v)} options={MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m }))} />
           </div>
 
-          {isLoading && (
-            <div className="flex justify-center py-12">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            </div>
-          )}
+          {isLoading && <LoadingState />}
 
           {!isLoading && all.length === 0 && (
-            <div className="flex flex-col items-center gap-3 py-16 text-center">
-              <p className="text-muted-foreground">No activities yet.</p>
-              <Button onClick={() => navigate("/run")}>Start your first run</Button>
-            </div>
+            <EmptyState action={<Button onClick={() => navigate("/run")}>Start your first run</Button>}>
+              No activities yet.
+            </EmptyState>
           )}
           {!isLoading && all.length > 0 && shown.length === 0 && (
-            <p className="py-12 text-center text-muted-foreground">No activities match these filters.</p>
+            <EmptyState>No activities match these filters.</EmptyState>
           )}
 
           {groups.map((g) => (
-            <Fragment key={g.key}>
-              <h3 className="pt-2 text-lg font-bold">{g.label}</h3>
+            <Section key={g.key} title={g.label}>
               {g.items.map((w) => <ActivityCard key={w.id} workout={w} />)}
-            </Fragment>
+            </Section>
           ))}
         </>
       )}
-    </div>
+    </Page>
   );
 }

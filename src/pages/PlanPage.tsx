@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { ChevronRight, ClipboardList, Dumbbell, Flag, LayoutList, NotebookPen, type LucideIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Page, PageHeader } from "@/components/layout/Page";
 import MedalBadge from "@/components/progress/MedalBadge";
 import SegmentBar from "@/components/runna-plan/SegmentBar";
 import RaceEstimate from "@/components/runna-plan/RaceEstimate";
@@ -34,54 +37,64 @@ export default function PlanPage() {
   const raceDate  = parseISO(meta.raceDate);
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-sm">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold">{meta.name}</h2>
-            <p className="text-muted-foreground">Your race: <span className="font-bold text-foreground">{format(raceDate, "MMM d, yyyy").toUpperCase()}</span></p>
-          </div>
-          <MedalBadge shape="shield" tone="race" size={64}><span className="text-base">42.2</span></MedalBadge>
-        </div>
-        <SegmentBar total={TOTAL_WEEKS} filled={weeksDone} tone="foreground" className="gap-1" />
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <p className="text-sm text-muted-foreground">Weeks Completed</p>
-            <p className="text-3xl font-bold tabular-nums">{weeksDone}/{TOTAL_WEEKS}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-muted-foreground">Distance</p>
-            <p className="text-3xl font-bold tabular-nums">{doneKm.toFixed(1)}/{plannedKm.toFixed(1)} km</p>
-          </div>
-        </div>
-        <Link to="/plan/manage" className="flex items-center gap-2 border-t border-dashed pt-4">
-          <Flag className="h-5 w-5" />
-          <span className="font-medium">{meta.raceName}</span>
-          <span className="flex-1 font-semibold text-muted-foreground">{format(raceDate, "MMM d, yyyy")}</span>
-          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-        </Link>
-      </section>
+    <Page>
+      <PageHeader title="Your Plan" />
 
-      <section className="grid grid-cols-4 gap-2 rounded-3xl border bg-card px-2 py-5 shadow-sm">
-        {ACTIONS.map(({ to, icon: Icon, label }) => (
-          <Link key={to} to={to} className="flex flex-col items-center gap-2 rounded-xl text-center text-sm hover:opacity-80">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-muted-foreground/60">
-              <Icon className="h-6 w-6" />
-            </span>
-            {label}
-          </Link>
+      <div className="flex flex-col gap-stack">
+        <Card>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-heading">{meta.name}</h2>
+                <p className="text-muted-foreground">Your race: <span className="font-semibold uppercase text-foreground">{format(raceDate, "MMM d, yyyy")}</span></p>
+              </div>
+              <MedalBadge shape="shield" tone="race" size="md">42.2</MedalBadge>
+            </div>
+            <SegmentBar total={TOTAL_WEEKS} filled={weeksDone} tone="foreground" className="gap-1" />
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <p className="text-sm text-muted-foreground">Weeks Completed</p>
+                <p className="text-metric tabular-nums">{weeksDone}/{TOTAL_WEEKS}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-muted-foreground">Distance</p>
+                <p className="text-metric tabular-nums">{doneKm.toFixed(1)}/{plannedKm.toFixed(1)} km</p>
+              </div>
+            </div>
+            <Link to="/plan/manage" className="flex items-center gap-2 border-t border-dashed pt-4">
+              <Flag className="h-5 w-5" />
+              <span className="font-medium">{meta.raceName}</span>
+              <span className="flex-1 font-semibold text-muted-foreground">{format(raceDate, "MMM d, yyyy")}</span>
+              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card className="grid grid-cols-4 gap-2 px-2 py-card">
+          {ACTIONS.map(({ to, icon: Icon, label }) => (
+            <Link key={to} to={to} className="flex flex-col items-center gap-2 rounded-lg text-center text-sm hover:opacity-80">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-muted-foreground/60">
+                <Icon className="h-6 w-6" />
+              </span>
+              {label}
+            </Link>
+          ))}
+        </Card>
+
+        <Card>
+          <CardContent>
+            <RaceEstimate title="Estimated Race Times" />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Separator />
+
+      <div className="flex flex-col gap-stack">
+        {weeks.map((w) => (
+          <WeekCard key={w.week} week={w} current={w.week === current} ref={w.week === current ? currentRef : undefined} />
         ))}
-      </section>
-
-      <section className="rounded-3xl border bg-card p-5 shadow-sm">
-        <RaceEstimate title="Estimated Race Times" />
-      </section>
-
-      <div className="my-2 border-t" />
-
-      {weeks.map((w) => (
-        <WeekCard key={w.week} week={w} current={w.week === current} ref={w.week === current ? currentRef : undefined} />
-      ))}
-    </div>
+      </div>
+    </Page>
   );
 }

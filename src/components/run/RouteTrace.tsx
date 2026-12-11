@@ -29,11 +29,11 @@ export default function RouteTrace({ segments }: { segments: GeoPoint[][] }) {
         <polyline
           key={i}
           points={s.map((p) => proj(p).join(",")).join(" ")}
-          fill="none" stroke="#e8562a" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round"
+          fill="none" stroke="hsl(var(--route))" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round"
         />
       ))}
-      <circle cx={first[0]} cy={first[1]} r={7} fill="#22c55e" stroke="white" strokeWidth={3} />
-      <circle cx={last[0]} cy={last[1]} r={8} fill="#2563eb" stroke="white" strokeWidth={3} />
+      <circle cx={first[0]} cy={first[1]} r={7} fill="hsl(var(--success))" stroke="hsl(var(--background))" strokeWidth={3} />
+      <circle cx={last[0]} cy={last[1]} r={8} fill="hsl(var(--info))" stroke="hsl(var(--background))" strokeWidth={3} />
     </svg>
   );
 }

@@ -8,26 +8,26 @@ const CONFIG = {
   increase: {
     icon: TrendingUp,
     label: "Increase",
-    color: "text-green-500",
-    bg:    "bg-green-500/10 border-green-500/30",
+    color: "text-success",
+    bg:    "border-success/30 bg-success/10",
   },
   maintain: {
     icon: Minus,
     label: "Maintain",
-    color: "text-yellow-500",
-    bg:    "bg-yellow-500/10 border-yellow-500/30",
+    color: "text-warning",
+    bg:    "border-warning/30 bg-warning/10",
   },
   decrease: {
     icon: TrendingDown,
     label: "Reduce",
-    color: "text-red-500",
-    bg:    "bg-red-500/10 border-red-500/30",
+    color: "text-destructive",
+    bg:    "border-destructive/30 bg-destructive/10",
   },
   insufficient_data: {
     icon: HelpCircle,
     label: "Log a session",
     color: "text-muted-foreground",
-    bg:    "bg-muted border-border",
+    bg:    "bg-muted",
   },
 };
 
@@ -42,8 +42,8 @@ export default function ProgressionSuggestionCard({ exerciseName, suggestion, on
   const Icon = cfg.icon;
 
   return (
-    <Card className={cn("border", cfg.bg)}>
-      <CardContent className="flex flex-col gap-3 p-4">
+    <Card className={cfg.bg}>
+      <CardContent className="flex flex-col gap-stack">
         <div className="flex items-center gap-2">
           <Icon className={cn("h-5 w-5", cfg.color)} />
           <div>
@@ -51,7 +51,7 @@ export default function ProgressionSuggestionCard({ exerciseName, suggestion, on
             <p className={cn("text-xs font-medium", cfg.color)}>{cfg.label}</p>
           </div>
           {suggestion.decision !== "insufficient_data" && (
-            <span className="ml-auto font-mono text-lg font-bold tabular-nums">
+            <span className="ml-auto font-mono text-subheading tabular-nums">
               {suggestion.suggested_weight_kg} kg
             </span>
           )}
