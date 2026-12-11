@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "check": "node scripts/check-activity-data.mjs && node scripts/check-strava-sync.mjs && node scripts/check-strava-bundle.mjs",
+    "bundle:strava": "node scripts/bundle-strava-function.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

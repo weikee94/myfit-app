@@ -70,6 +70,25 @@ export interface WorkoutRow {
   route_polyline?: string | null;
   has_streams?: boolean;
   synced_at?: string | null;
+  detail_synced_at?: string | null;   // migration 012: laps / splits / streams were fetched
+}
+
+/** A connected provider account. Tokens live in a table the browser cannot read. */
+export interface IntegrationRow {
+  id: string;
+  user_id: string;
+  provider: "strava";
+  external_user_id: string;
+  display_name: string | null;
+  scope: string | null;
+  connected_at: string;
+  last_synced_at: string | null;
+  sync_state: "idle" | "syncing" | "paused" | "error";
+  sync_message: string | null;
+  backfill_page: number;
+  backfill_complete: boolean;
+  activities_count: number;
+  updated_at: string;
 }
 
 /** Per-sample streams: parallel arrays indexed by sample. Any array can be null (no HR strap, indoor …). */

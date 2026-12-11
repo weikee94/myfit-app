@@ -8,6 +8,8 @@ import { Stat } from "@/components/ui/stat";
 import { Page, PageHeader } from "@/components/layout/Page";
 import LapsTable from "@/components/activity/LapsTable";
 import RouteTrace from "@/components/run/RouteTrace";
+import { useEffect, useRef } from "react";
+import { useEnrichStravaActivity } from "@/hooks/useStrava";
 import { useWorkout, useDeleteWorkout, useWorkoutLaps } from "@/hooks/useWorkouts";
 import { avgPace, formatClock, formatPaceShort, workoutMinutes } from "@/lib/progressStats";
 import { routeSegments } from "@/lib/polyline";
@@ -20,6 +22,14 @@ export default function WorkoutDetailPage() {
   const deleteWorkout = useDeleteWorkout();
   const synced = !!workout && (workout.source ?? "manual") !== "manual";
   const { data: laps = [] } = useWorkoutLaps(id!, synced);
+
+  // A Strava activity arrives as a summary; its laps, splits and streams are fetched the first time it is opened.
+  const enrich = useEnrichStravaActivity();
+  const tried = useRef(false);
+  const needsDetail = workout?.source === "strava" && !workout.detail_synced_at;
+  useEffect(() => {
+    if (needsDetail && !tried.current) { tried.current = true; enrich.mutate(workout.id); }
+  }, [needsDetail, workout, enrich]);
 
   if (isLoading) return <LoadingState />;
   if (!workout)  return <EmptyState>Workout not found.</EmptyState>;
@@ -66,6 +76,7 @@ export default function WorkoutDetailPage() {
         </div>
       )}
 
+      {needsDetail && enrich.isPending && <p className="text-sm text-muted-foreground">Loading splits from Strava…</p>}
       <LapsTable laps={laps} sport={workout.type} />
 
       {workout.notes && (
@@ -98,6 +109,8 @@ export default function WorkoutDetailPage() {
           ))}
         </div>
       )}
+
+      {workout.source === "strava" && <p className="text-xs text-muted-foreground">Powered by Strava</p>}
 
       <Button variant="destructive" size="sm" onClick={handleDelete}>
         <Trash2 className="h-4 w-4" /> Delete Workout
