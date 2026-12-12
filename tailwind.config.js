@@ -64,7 +64,7 @@ export default {
         muted:       withForeground("muted"),
         accent:      withForeground("accent"),
         card:        withForeground("card"),
-        hero:        { foreground: hslVar("hero-foreground") },
+        hero:        { foreground: hslVar("hero-foreground"), action: withForeground("hero-action") },
         photo:       hslVar("photo"),
         success: hslVar("success"),
         warning: hslVar("warning"),

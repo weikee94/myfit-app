@@ -35,6 +35,8 @@
     --ring: 0 0% 3.9%;
     --overlay: 0 0% 0%;                 /* scrim behind dialogs: bg-overlay/80 */
     --hero-foreground: 0 0% 100%;       /* text & chips on saturated gradient surfaces */
+    --hero-action: 0 0% 100%;           /* the white pill on a hero: same in light and dark */
+    --hero-action-foreground: 0 0% 7%;
     --photo: 0 0% 100%;                 /* backdrop for exercise photos (they ship on white) */
 
     /* Status */
@@ -176,5 +178,19 @@
   /* Small uppercase label above a block of content. */
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+  }
+
+  /* Tap feedback: the control shrinks a touch while pressed (still, for reduced motion). */
+  .press {
+    @apply transition-transform duration-100 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100;
+  }
+
+  /* Horizontal card rail: bleeds to the screen edges, snaps card by card, and lets the next card peek. */
+  .rail {
+    @apply -mx-gutter flex snap-x snap-mandatory gap-stack overflow-x-auto px-gutter scroll-px-gutter;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
   }
 }
