@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { addDays, format, isSameDay, parseISO } from "date-fns";
+import { addDays, format, isAfter, isSameDay, parseISO } from "date-fns";
 import { CalendarDays, LayoutDashboard, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/state";
 import ActivityCard from "@/components/activity/ActivityCard";
 import { Page } from "@/components/layout/Page";
 import { Section } from "@/components/layout/Section";
+import LiveRunBar from "@/components/run/LiveRunBar";
+import SessionHero from "@/components/runna-plan/SessionHero";
+import UpNextRail from "@/components/runna-plan/UpNextRail";
 import PlanWorkoutCard from "@/components/runna-plan/WorkoutCard";
 import WeekPicker from "@/components/runna-plan/WeekPicker";
 import { useAllCompletedWorkouts, useWorkouts } from "@/hooks/useWorkouts";
@@ -39,6 +42,12 @@ export default function TodayPage() {
   const monday = runnaDayDate(week, "mon");
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const sessions = sessionsOn(weeks, day);
+  // The day's headline session is the first one still to do; the rest stay as compact cards.
+  const hero = sessions.find((x) => !x.done) ?? sessions[0];
+  const upNext = useMemo(
+    () => weeks.flatMap((w) => w.sessions).filter((x) => !x.done && isAfter(x.date, day)).slice(0, 6),
+    [weeks, day],
+  );
   const logged = recent.filter((w) => isSameDay(parseISO(w.date), day));
   const noSchedule = weeks[week - 1]?.hasSchedule === false && weeks[week - 1].sessions.length === 0;
 
@@ -62,7 +71,7 @@ export default function TodayPage() {
           const selected = isSameDay(d, day);
           const today = isSameDay(d, now);
           return (
-            <button key={d.toISOString()} onClick={() => setDay(d)} className="flex flex-col items-center gap-1.5 py-1">
+            <button key={d.toISOString()} onClick={() => setDay(d)} className="press flex flex-col items-center gap-1.5 py-1">
               <span className="text-xs font-medium uppercase text-muted-foreground">{format(d, "EEE")}</span>
               <span className={cn(
                 "flex h-10 w-10 items-center justify-center rounded-full text-subheading tabular-nums",
@@ -83,19 +92,14 @@ export default function TodayPage() {
         })}
       </div>
 
-      {liveStatus !== "idle" && (
-        <Link to="/run" className="flex items-center justify-between rounded-card bg-live px-card py-4 font-semibold text-live-foreground">
-          Run in progress — tap to return <Play className="h-5 w-5" />
-        </Link>
-      )}
-
       <Section title={isSameDay(day, now) ? "Today" : format(day, "EEEE, MMM d")}>
         {sessions.length === 0 && (
           <EmptyState className="rounded-card border border-dashed">
             {noSchedule ? "No day-by-day schedule for this week." : "Rest day. Nothing planned."}
           </EmptyState>
         )}
-        {sessions.map((s) => <PlanWorkoutCard key={s.id} s={s} />)}
+        {hero && <SessionHero s={hero} />}
+        {sessions.filter((x) => x !== hero).map((x) => <PlanWorkoutCard key={x.id} s={x} />)}
       </Section>
 
       {logged.length > 0 && (
@@ -104,9 +108,20 @@ export default function TodayPage() {
         </Section>
       )}
 
-      <Button variant="outline" size="lg" asChild>
-        <Link to="/run"><Play className="h-5 w-5" /> Start a free run</Link>
-      </Button>
+      {upNext.length > 0 && (
+        <Section title="Up next">
+          <UpNextRail sessions={upNext} />
+        </Section>
+      )}
+
+      {/* While a run is live the bar below is the way back to it. */}
+      {liveStatus === "idle" ? (
+        <Button variant="outline" size="lg" className="press" asChild>
+          <Link to="/run"><Play className="h-5 w-5" /> Start a free run</Link>
+        </Button>
+      ) : (
+        <LiveRunBar />
+      )}
     </Page>
   );
 }

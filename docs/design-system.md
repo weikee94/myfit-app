@@ -17,7 +17,7 @@ raw radius / font size / shadow / z-index, or an arbitrary px value. `npm run li
 | Sports | `text-run` `bg-run` … for `swim` `bike` `run` `strength`; for SVG/chart props use `SPORT_STYLE[type].cssVar` |
 | Plan session types | `bg-plan-easy` `text-plan-long` `bg-plan-tempo-gradient` … (`easy intervals tempo hills long race strength`); see `RUN_TYPES` |
 | Live run | `text-live` `bg-live` `bg-paused` `bg-finish` `bg-finish-fill` `bg-route`/`hsl(var(--route))` |
-| On a gradient / hero | `text-hero-foreground` |
+| On a gradient / hero | `text-hero-foreground`; the white call-to-action pill on a hero: `bg-hero-action text-hero-action-foreground` |
 | Scrim | `bg-overlay/80` |
 | Medals, exercise figures, photo backdrop | `--medal-*`, `--athlete-*`, `bg-photo` |
 
@@ -63,6 +63,9 @@ Cards are flat (border only). `shadow-raised` (active segment), `shadow-float` (
 | Tabs | `<Tabs>` + `<TabsList variant="underline" | "pill">` (underline: ≤3 page-level tabs) |
 | Dialog / bottom sheet | `<Dialog>` + `<DialogContent variant="center" | "sheet">` |
 | Numbers | `<Stat>` · `<StatTile>` |
+| Today hero / "Up next" rail | `<SessionHero>` (campaign tile: gradient, big km lockup, white pill) · `<UpNextRail>` (`.rail`, cards `w-2/3`) |
+| Live run bar | `<LiveRunBar>` — pinned pill with the run's clock, distance and a pause / resume button |
+| Press feedback / rail | `.press` (shrinks while pressed) · `.rail` (horizontal snap scroller that bleeds to the screen edge) |
 | Loading / empty | `<LoadingState>` `<Spinner>` `<EmptyState>` |
 | Sport / plan-type colour | `SPORT_STYLE`, `RUN_TYPES` (class names, not hex) |
 
