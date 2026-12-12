@@ -19,8 +19,8 @@ export default function Topbar() {
               aria-label={label}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors",
-                  isActive ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"
+                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
+                  isActive ? "bg-accent font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
                 )
               }
             >

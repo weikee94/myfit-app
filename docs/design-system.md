@@ -26,30 +26,30 @@ Charts and SVG take colours as `hsl(var(--token))`; shared recharts props are in
 
 ### Shape
 `rounded-sm` / `md` / `lg` — controls (badges, buttons, inputs, nested tiles) ·
-`rounded-card` — cards, panels, list rows · `rounded-hero` — hero banners and bottom sheets · `rounded-full` — pills, avatars.
+`rounded-card` (12px) — cards, panels, list rows · `rounded-hero` (16px) — hero tiles and bottom sheets · `rounded-full` — pills, avatars.
 Other radius steps do not exist.
 
 ### Type (mobile-first; phone is the primary target, desktop reuses the same compact scale)
 Body: `text-xs` 12px (caption) · `text-sm` 13px (secondary / default UI) · `text-base` 15px (primary body) ·
 `text-field` 16px — form fields only (smaller makes iOS zoom the page on focus).
-Roles (weight included): `text-subheading` 16 · `text-heading` 18 section / card title · `text-title` 24 page title ·
-`text-metric` 18 stat value · `text-metric-lg` 22 big stat · `text-display-sm` 32 / `text-display` 60 live-run numbers.
-`.eyebrow` = small uppercase label. Use `font-medium` / `font-semibold` for emphasis inside body text; no `font-bold`.
+Roles (weight included, all 700): `text-button` 14 buttons and small bold labels · `text-subheading` 16 row titles · `text-heading` 16 section / card title ·
+`text-title` 22 page title · `text-metric` 18 stat value · `text-metric-lg` 22 big stat · `text-display-sm` 32 · `text-display` 60 (live-run numbers only).
+`.eyebrow` = small uppercase label. Weights are binary like Spotify's: body 400, roles 700 (the weight is part of the token). `font-semibold` (600) only for chips, tabs, badges and small labels; avoid `font-medium`; no `font-bold`.
 
 ### Spacing
 | Token | Value | Use |
 |---|---|---|
 | `gutter` | 1rem | horizontal page padding (`px-gutter`, `-mx-gutter` for bleeds) |
-| `section` | 1.25rem | between sections on a page (`<Page>` does this) |
+| `section` | 1rem | between sections on a page (`<Page>` does this) |
 | `stack` | 0.75rem | between sibling cards / rows / form fields |
 | `band` | 1.5rem | around a full-bleed divider (`<SectionStack>`) |
-| `card` / `card-sm` | 1rem / 0.75rem | padding inside a card / compact row |
+| `card` / `card-sm` | 0.75rem / 0.625rem | padding inside a card / compact row |
 | `nav-clear`, `fab`, `topbar-clear`, `safe-*` | derived | space for the tab bar, floating buttons, sticky header, notches |
 
 Inside a component the plain Tailwind scale (`gap-1.5`, `px-3` …) is fine for micro-spacing (icon ↔ label).
 
 ### Elevation & layers
-Cards are flat (border only). `shadow-raised` (active segment), `shadow-float` (floating buttons), `shadow-overlay` (dialogs).
+Cards are flat: a hairline border in light mode; in dark mode no outline — the card is one step lighter than the page. `shadow-raised` (active segment), `shadow-float` (floating buttons), `shadow-overlay` (dialogs).
 `z-floating` < `z-topbar` < `z-nav` < `z-fullscreen` < `z-overlay`.
 
 ## Building blocks
@@ -58,14 +58,15 @@ Cards are flat (border only). `shadow-raised` (active segment), `shadow-float` (
 | Page root | `<Page>` + `<PageHeader title onBack actions />` (`components/layout/Page.tsx`) — the top bar only carries brand + nav |
 | Titled block | `<Section title description to action>` · divided by grey bands: `<SectionStack>` |
 | Surface | `<Card>` (`interactive`, `selected`, `asChild`) · `cardVariants()` for Link / `<details>` · `<AccentBar>` for the coloured edge |
-| Buttons | `<Button variant size>` — `lg` (48px) pill CTA, `xl` (56px) run-tracker size · pinned CTAs in `<FloatingActions>` |
+| Buttons | `<Button variant size>` — `lg` (44px) pill CTA, `xl` (56px) run-tracker size · pinned CTAs in `<FloatingActions>` |
 | Filters / options | `<Chip active>` · native pickers `<Select>` |
 | Tabs | `<Tabs>` + `<TabsList variant="underline" | "pill">` (underline: ≤3 page-level tabs) |
 | Dialog / bottom sheet | `<Dialog>` + `<DialogContent variant="center" | "sheet">` |
 | Numbers | `<Stat>` · `<StatTile>` |
-| Today hero / "Up next" rail | `<SessionHero>` (campaign tile: gradient, big km lockup, white pill) · `<UpNextRail>` (`.rail`, cards `w-2/3`) |
+| Today hero / rows / shelf | `<SessionHero>` (fixed-height tile: gradient, km lockup, white pill) · `PlanWorkoutCard` / `ActivityCard` (compact rows: cover square + title + grey line) · `<UpNextRail>` (`.rail`, square tiles `w-2/5` so the next one peeks) |
 | Live run bar | `<LiveRunBar>` — pinned pill with the run's clock, distance and a pause / resume button |
-| Press feedback / rail | `.press` (shrinks while pressed) · `.rail` (horizontal snap scroller that bleeds to the screen edge) |
+| Loading placeholder | `<Skeleton>` — give it the exact size of what replaces it so nothing moves when data arrives (see Today) |
+| Press feedback / rail | `.press` (2% shrink: cards, tiles, bars) · `.press-sm` (5%: chips, round buttons) · `.rail` (horizontal snap scroller that bleeds to the screen edge) |
 | Loading / empty | `<LoadingState>` `<Spinner>` `<EmptyState>` |
 | Sport / plan-type colour | `SPORT_STYLE`, `RUN_TYPES` (class names, not hex) |
 

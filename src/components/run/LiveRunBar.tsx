@@ -30,12 +30,12 @@ export default function LiveRunBar() {
 
   return (
     <FloatingActions>
-      <div className="flex items-center gap-3 rounded-full bg-primary py-2 pl-card pr-2 text-primary-foreground shadow-float">
+      <div className="flex items-center gap-3 rounded-full bg-primary py-1.5 pl-card pr-1.5 text-primary-foreground shadow-float">
         <Link to="/run" className="press flex min-w-0 flex-1 items-center gap-3">
           <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 rounded-full", running ? "animate-pulse bg-live" : "bg-paused")} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-semibold">{title}</span>
-            <span className="block text-sm tabular-nums text-primary-foreground/70">
+            <span className="block truncate text-button">{title}</span>
+            <span className="block text-xs tabular-nums text-primary-foreground/70">
               {running ? "" : "Paused · "}{formatElapsed(elapsedSec())} · {(distanceM / 1000).toFixed(2)} km
             </span>
           </span>
@@ -44,7 +44,7 @@ export default function LiveRunBar() {
           type="button"
           onClick={running ? pause : resume}
           aria-label={running ? "Pause run" : "Resume run"}
-          className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-live text-live-foreground"
+          className="press-sm flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-live text-live-foreground"
         >
           {running ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
         </button>

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -89,17 +87,17 @@
 
     /* Shape */
     --radius: 0.5rem;               /* controls: buttons, inputs, badges (md = -2px, sm = -4px) */
-    --radius-card: 1rem;            /* cards, panels, list rows */
-    --radius-hero: 1.5rem;          /* hero banners, bottom sheets */
+    --radius-card: 0.75rem;         /* cards, panels, list rows */
+    --radius-hero: 1rem;            /* hero tiles, bottom sheets */
 
     /* Layout rhythm */
     --page-gutter: 1rem;            /* horizontal page padding */
     --page-pad-y: 1.25rem;          /* vertical page padding */
-    --section-gap: 1.25rem;         /* between sections on a page */
+    --section-gap: 1rem;            /* between sections on a page */
     --stack-gap: 0.75rem;           /* between sibling cards / rows */
     --band-gap: 1.5rem;             /* above & below a full-bleed section divider */
-    --card-pad: 1rem;               /* inside a card */
-    --card-pad-sm: 0.75rem;         /* inside a compact card / list row */
+    --card-pad: 0.75rem;            /* inside a card */
+    --card-pad-sm: 0.625rem;        /* inside a compact card / list row / shelf tile */
     --page-max: 42rem;              /* content column */
     --dialog-max: 32rem;
     --figure-max: 22.5rem;          /* exercise figure card */
@@ -180,9 +178,13 @@
     @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground;
   }
 
-  /* Tap feedback: the control shrinks a touch while pressed (still, for reduced motion). */
+  /* Tap feedback. .press is for big surfaces (cards, tiles, bars): a 2% shrink; .press-sm for small
+     controls (chips, round buttons): 5%. Both are still for reduced motion. */
   .press {
-    @apply transition-transform duration-100 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100;
+    @apply transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100;
+  }
+  .press-sm {
+    @apply transition-transform duration-150 ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100;
   }
 
   /* Horizontal card rail: bleeds to the screen edges, snaps card by card, and lets the next card peek. */

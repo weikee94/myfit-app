@@ -3,14 +3,15 @@ import { Link } from "react-router-dom";
 import { addDays, format, isAfter, isSameDay, parseISO } from "date-fns";
 import { CalendarDays, LayoutDashboard, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/state";
 import ActivityCard from "@/components/activity/ActivityCard";
 import { Page } from "@/components/layout/Page";
 import { Section } from "@/components/layout/Section";
 import LiveRunBar from "@/components/run/LiveRunBar";
 import SessionHero from "@/components/runna-plan/SessionHero";
-import UpNextRail from "@/components/runna-plan/UpNextRail";
-import PlanWorkoutCard from "@/components/runna-plan/WorkoutCard";
+import UpNextRail, { UpNextSkeleton } from "@/components/runna-plan/UpNextRail";
+import PlanWorkoutCard, { ROW_HEIGHT } from "@/components/runna-plan/WorkoutCard";
 import WeekPicker from "@/components/runna-plan/WeekPicker";
 import { useAllCompletedWorkouts, useWorkouts } from "@/hooks/useWorkouts";
 import { runnaDayDate } from "@/data/plans/runnaMain";
@@ -29,8 +30,10 @@ function defaultDay(week: number, now: Date, weeks: ReturnType<typeof buildPlanW
 
 export default function TodayPage() {
   const now = new Date();
-  const { data: completed = [] } = useAllCompletedWorkouts();
-  const { data: recent = [] } = useWorkouts();
+  // "Pending" = no data yet. Until the completed workouts arrive we don't know what is done, so the
+  // parts that depend on it show same-sized placeholders instead of guessing and then jumping.
+  const { data: completed = [], isPending: doneLoading } = useAllCompletedWorkouts();
+  const { data: recent = [], isPending: recentLoading } = useWorkouts();
   const weeks = useMemo(() => buildPlanWeeks(completed), [completed]);
   const liveStatus = useLiveRun((s) => s.status);
 
@@ -71,8 +74,8 @@ export default function TodayPage() {
           const selected = isSameDay(d, day);
           const today = isSameDay(d, now);
           return (
-            <button key={d.toISOString()} onClick={() => setDay(d)} className="press flex flex-col items-center gap-1.5 py-1">
-              <span className="text-xs font-medium uppercase text-muted-foreground">{format(d, "EEE")}</span>
+            <button key={d.toISOString()} onClick={() => setDay(d)} className="press-sm flex flex-col items-center gap-1.5 py-1">
+              <span className="text-xs uppercase text-muted-foreground">{format(d, "EEE")}</span>
               <span className={cn(
                 "flex h-10 w-10 items-center justify-center rounded-full text-subheading tabular-nums",
                 selected ? "bg-foreground text-background" : today && "ring-2 ring-foreground",
@@ -98,19 +101,30 @@ export default function TodayPage() {
             {noSchedule ? "No day-by-day schedule for this week." : "Rest day. Nothing planned."}
           </EmptyState>
         )}
-        {hero && <SessionHero s={hero} />}
-        {sessions.filter((x) => x !== hero).map((x) => <PlanWorkoutCard key={x.id} s={x} />)}
+        {doneLoading ? (
+          // Heights are fixed in SessionHero / PlanWorkoutCard, so the real content lands in the same space.
+          <>
+            {hero && <SessionHero s={hero} loading />}
+            {sessions.slice(1).map((x) => <Skeleton key={x.id} className={ROW_HEIGHT} />)}
+          </>
+        ) : (
+          <>
+            {hero && <SessionHero s={hero} />}
+            {sessions.filter((x) => x !== hero).map((x) => <PlanWorkoutCard key={x.id} s={x} />)}
+          </>
+        )}
       </Section>
 
-      {logged.length > 0 && (
-        <Section title="Completed">
-          {logged.map((w) => <ActivityCard key={w.id} workout={w} />)}
+      {(doneLoading || upNext.length > 0) && (
+        <Section title="Up next">
+          {doneLoading ? <UpNextSkeleton /> : <UpNextRail sessions={upNext} />}
         </Section>
       )}
 
-      {upNext.length > 0 && (
-        <Section title="Up next">
-          <UpNextRail sessions={upNext} />
+      {/* Last on purpose: it appears when the activity list arrives, and nothing above it should move. */}
+      {!recentLoading && logged.length > 0 && (
+        <Section title="Completed">
+          {logged.map((w) => <ActivityCard key={w.id} workout={w} />)}
         </Section>
       )}
 

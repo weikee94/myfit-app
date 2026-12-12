@@ -1,4 +1,7 @@
-# MyFit × Spotify — 设计提示词（草稿，待你调参）
+# MyFit × Spotify — 设计提示词
+
+> **状态：已选方案 A 并实施**（Today 用小磁贴）。下面「采用」列即当前落地的数值；继续调整时改这一列。
+> 其中「全站字重二元化」只做到了共享组件和 Today 相关组件，其余页面里零散的 `font-medium` 还在。
 
 来源：`awesome-design-md/design-md/spotify/DESIGN.md`。注意那份文件描述的是 **Web 播放器（桌面）**，不是手机 App。
 下面「Spotify」列是文档原值；「采用」列是我针对 390px 手机屏做的判断，**这一列你可以直接改**，改完整份提示词就跟着变。
