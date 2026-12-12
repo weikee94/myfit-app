@@ -26,16 +26,18 @@ export default {
     },
     fontSize: {
       // Mobile-first scale. Body text is 15px, secondary 13px, captions 12px.
+      // Weights are binary (400 / 700) like Spotify's: roles below carry 700, body text stays 400.
+      button: ["0.875rem", { lineHeight: "1.25rem", fontWeight: "700" }],
       xs:   ["0.75rem",   { lineHeight: "1rem" }],
       sm:   ["0.8125rem", { lineHeight: "1.125rem" }],
       base: ["0.9375rem", { lineHeight: "1.375rem" }],
       // Form fields stay 16px on phones: smaller makes iOS zoom the page when one is focused.
       field: ["1rem", { lineHeight: "1.5rem" }],
       // Roles (weight is part of the token)
-      subheading:   ["1rem",      { lineHeight: "1.5rem",  fontWeight: "600" }],
-      heading:      ["1.125rem",  { lineHeight: "1.625rem", fontWeight: "700" }],
-      title:        ["1.5rem",    { lineHeight: "2rem",    fontWeight: "700", letterSpacing: "-0.01em" }],
-      metric:       ["1.125rem",  { lineHeight: "1.5rem",  fontWeight: "600" }],
+      subheading:   ["1rem",      { lineHeight: "1.5rem",  fontWeight: "700" }],
+      heading:      ["1rem",      { lineHeight: "1.5rem",  fontWeight: "700" }],
+      title:        ["1.375rem",  { lineHeight: "1.75rem", fontWeight: "700", letterSpacing: "-0.01em" }],
+      metric:       ["1.125rem",  { lineHeight: "1.5rem",  fontWeight: "700" }],
       "metric-lg":  ["1.375rem",  { lineHeight: "1.75rem", fontWeight: "700" }],
       "display-sm": ["2rem",      { lineHeight: "2.25rem", fontWeight: "700" }],
       display:      ["3.75rem",   { lineHeight: "1",       fontWeight: "900" }],

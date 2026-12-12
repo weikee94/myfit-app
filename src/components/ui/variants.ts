@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
 // Sizes: default/sm/icon are for forms and toolbars; lg is the pill call-to-action at the bottom of
 // a screen; xl is the thumb-sized control of the live run tracker.
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 md:text-sm",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-button transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -19,8 +19,8 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-4 py-2 md:h-9",
-        sm:      "h-8 px-3 text-xs",
-        lg:      "h-12 rounded-full px-8 text-subheading",
+        sm:      "h-8 px-3 text-xs font-semibold",
+        lg:      "h-11 rounded-full px-8",
         xl:      "h-14 rounded-full px-8 text-heading",
         icon:    "h-11 w-11 md:h-9 md:w-9",
       },
@@ -57,14 +57,16 @@ export const badgeVariants = cva(
 export const cardVariants = cva("rounded-card border bg-card text-card-foreground", {
   variants: {
     interactive: { true: "cursor-pointer transition-colors hover:bg-accent/50 active:bg-accent/50" },
-    selected:    { true: "border-2 border-foreground" },
+    // In dark mode the card is told apart from the page by being a step lighter, not by an outline.
+    selected:    { true: "border-2 border-foreground", false: "dark:border-transparent" },
     accent:      { true: "flex overflow-hidden" },
   },
+  defaultVariants: { selected: false },
 });
 
 // Pill used for filters and option pickers (category filter, race distance, month / year select).
 export const chipVariants = cva(
-  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors md:min-h-0 md:py-1.5",
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors md:min-h-0 md:py-1.5",
   {
     variants: {
       active: {

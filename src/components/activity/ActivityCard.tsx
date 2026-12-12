@@ -1,10 +1,8 @@
 import { Link } from "react-router-dom";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
 import { Activity, Bike, Dumbbell, Footprints, Waves } from "lucide-react";
-import { AccentBar } from "@/components/ui/card";
 import { cardVariants } from "@/components/ui/variants";
-import { Stat } from "@/components/ui/stat";
-import { SOURCE_LABEL, SPORT_STYLE, sportLabel } from "@/lib/utils";
+import { SOURCE_LABEL, SPORT_STYLE, cn, sportLabel } from "@/lib/utils";
 import { avgPace, formatClock, formatPaceShort, workoutMinutes } from "@/lib/progressStats";
 import type { Workout, WorkoutType } from "@/types/workout";
 
@@ -17,34 +15,30 @@ function when(w: Workout) {
   return at ? `${day} · ${format(new Date(at), "h:mm a")}` : day;
 }
 
-// Runna activity card: sport-coloured bar, icon, name, when, and Distance / Time / Avg pace.
+// Activity as a compact row (Spotify track-row pattern): sport-coloured cover square with the sport icon,
+// name over "when · source", and the numbers on one grey line.
 export default function ActivityCard({ workout }: { workout: Workout }) {
   const Icon = SPORT_ICON[workout.type];
   const pace = workout.type === "run" ? avgPace(workout) : null;
   const minutes = workoutMinutes(workout);
   const source = SOURCE_LABEL[workout.source ?? "manual"];
-  const hasMetrics = Boolean(workout.distance_km || minutes || pace);
+  const numbers = [
+    workout.distance_km ? `${workout.distance_km.toFixed(2)} km` : null,
+    minutes ? formatClock(minutes) : null,
+    pace ? formatPaceShort(pace) : null,
+  ].filter(Boolean);
 
   return (
-    <Link to={`/workouts/${workout.id}`} className={cardVariants({ interactive: true, accent: true })}>
-      <AccentBar className={SPORT_STYLE[workout.type].bar} />
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-card">
-        <div className="flex items-center gap-4">
-          <Icon className="h-8 w-8 shrink-0" strokeWidth={2.25} />
-          <div className="min-w-0">
-            <p className="truncate text-heading">{workout.name ?? sportLabel(workout.type)}</p>
-            <p className="text-muted-foreground">
-              {when(workout)}{source && ` · ${source}`}{!workout.completed && " · In progress"}
-            </p>
-          </div>
-        </div>
-        {hasMetrics && (
-          <div className="grid grid-cols-3 gap-stack">
-            {workout.distance_km ? <Stat label="Distance">{workout.distance_km.toFixed(2)} km</Stat> : null}
-            {minutes ? <Stat label="Time">{formatClock(minutes)}</Stat> : null}
-            {pace ? <Stat label="Avg pace">{formatPaceShort(pace)}</Stat> : null}
-          </div>
-        )}
+    <Link to={`/workouts/${workout.id}`} className={cn(cardVariants({ interactive: true }), "press flex items-center gap-3 p-card-sm")}>
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-hero-foreground", SPORT_STYLE[workout.type].bar)}>
+        <Icon className="h-5 w-5" strokeWidth={2.25} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-subheading">{workout.name ?? sportLabel(workout.type)}</p>
+        <p className="truncate text-sm text-muted-foreground">
+          {when(workout)}{source && ` · ${source}`}{!workout.completed && " · In progress"}
+        </p>
+        {numbers.length > 0 && <p className="truncate text-sm tabular-nums">{numbers.join(" · ")}</p>}
       </div>
     </Link>
   );

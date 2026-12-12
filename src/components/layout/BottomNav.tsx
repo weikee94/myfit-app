@@ -20,7 +20,7 @@ export default function BottomNav() {
             {({ isActive }) => (
               <>
                 <Icon className="h-5 w-5" strokeWidth={isActive ? 2.5 : 2} />
-                <span className="font-medium">{label}</span>
+                <span className={isActive ? "font-semibold" : undefined}>{label}</span>
               </>
             )}
           </NavLink>
