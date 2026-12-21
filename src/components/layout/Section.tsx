@@ -23,7 +23,7 @@ export function Section({ title, description, to, action, children, className }:
       {heading && (
         <div className="flex items-center justify-between gap-2">
           {to ? (
-            <Link to={to} className="flex flex-1 items-center justify-between rounded-md hover:opacity-80">
+            <Link to={to} className="flex min-h-11 flex-1 items-center justify-between rounded-md hover:opacity-80 md:min-h-0">
               {heading}
               <ChevronRight className="h-6 w-6 text-muted-foreground" />
             </Link>
@@ -31,7 +31,7 @@ export function Section({ title, description, to, action, children, className }:
           {action}
         </div>
       )}
-      {description && <p className="-mt-1 text-muted-foreground">{description}</p>}
+      {description && <p className="-mt-1 text-sm text-muted-foreground md:text-base">{description}</p>}
       {children}
     </section>
   );

@@ -90,14 +90,30 @@
     --radius-card: 0.75rem;         /* cards, panels, list rows */
     --radius-hero: 1rem;            /* hero tiles, bottom sheets */
 
-    /* Layout rhythm */
-    --page-gutter: 1rem;            /* horizontal page padding */
-    --page-pad-y: 1.25rem;          /* vertical page padding */
-    --section-gap: 1rem;            /* between sections on a page */
-    --stack-gap: 0.75rem;           /* between sibling cards / rows */
-    --band-gap: 1.5rem;             /* above & below a full-bleed section divider */
-    --card-pad: 0.75rem;            /* inside a card */
-    --card-pad-sm: 0.625rem;        /* inside a compact card / list row / shelf tile */
+    /* Typography scale (mobile-first; desktop >=768px keeps the original values below) */
+    --text-xs: 0.75rem;             --leading-xs: 1.125rem;          /* 12px / 18px (1.50) */
+    --text-sm: 0.8125rem;           --leading-sm: 1.1875rem;         /* 13px / 19px (1.46) */
+    --text-base: 0.875rem;          --leading-base: 1.3125rem;       /* 14px / 21px (1.50) */
+    --text-button: 0.875rem;        --leading-button: 1.25rem;       /* 14px / 20px (1.43) */
+    --text-field: 1rem;             --leading-field: 1.5rem;         /* 16px / 24px (iOS no-zoom) */
+    --text-subheading: 0.9375rem;   --leading-subheading: 1.25rem;   /* 15px / 20px (1.33) */
+    --text-heading: 1.125rem;       --leading-heading: 1.375rem;     /* 18px / 22px (1.22) */
+    --tracking-heading: -0.01em;
+    --text-title: 1.375rem;         --leading-title: 1.625rem;       /* 22px / 26px (1.18) */
+    --tracking-title: -0.015em;
+    --text-metric: 1.125rem;        --leading-metric: 1.375rem;      /* 18px / 22px (1.22) */
+    --text-metric-lg: 1.375rem;     --leading-metric-lg: 1.625rem;   /* 22px / 26px (1.18) */
+    --text-display-sm: 2rem;        --leading-display-sm: 2.1875rem; /* 32px / 35px (1.09) */
+    --text-display: 3.75rem;        --leading-display: 1;            /* 60px / 60px (1.00) */
+
+    /* Layout rhythm (mobile-first; desktop >=768px restores wider defaults below) */
+    --page-gutter: 1rem;            /* 16px horizontal page padding */
+    --page-pad-y: 1rem;             /* 16px vertical page padding */
+    --section-gap: 1.25rem;         /* 20px between sections on a page */
+    --stack-gap: 0.625rem;          /* 10px between sibling cards / rows */
+    --band-gap: 1.25rem;            /* 20px above & below a full-bleed section divider */
+    --card-pad: 0.875rem;           /* 14px inside a card */
+    --card-pad-sm: 0.75rem;         /* 12px inside a compact card / list row / shelf tile */
     --page-max: 42rem;              /* content column */
     --dialog-max: 32rem;
     --figure-max: 22.5rem;          /* exercise figure card */
@@ -106,7 +122,27 @@
   }
 
   @media (min-width: 768px) {
-    :root { --nav-height: 0rem; }
+    :root {
+      --text-xs: 0.75rem;           --leading-xs: 1rem;
+      --text-sm: 0.8125rem;         --leading-sm: 1.125rem;
+      --text-base: 0.9375rem;       --leading-base: 1.375rem;
+      --text-subheading: 1rem;      --leading-subheading: 1.5rem;
+      --text-heading: 1rem;         --leading-heading: 1.5rem;
+      --tracking-heading: 0em;
+      --text-title: 1.375rem;       --leading-title: 1.75rem;
+      --tracking-title: -0.01em;
+      --text-metric: 1.125rem;      --leading-metric: 1.5rem;
+      --text-metric-lg: 1.375rem;   --leading-metric-lg: 1.75rem;
+      --text-display-sm: 2rem;      --leading-display-sm: 2.25rem;
+
+      --page-pad-y: 1.25rem;
+      --section-gap: 1rem;
+      --stack-gap: 0.75rem;
+      --band-gap: 1.5rem;
+      --card-pad: 0.75rem;
+      --card-pad-sm: 0.625rem;
+      --nav-height: 0rem;
+    }
   }
 
   .dark {
@@ -158,6 +194,12 @@
     @apply bg-background text-foreground font-sans;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+  @media (max-width: 767px) {
+    body {
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+    }
   }
   #root {
     min-height: 100dvh;
