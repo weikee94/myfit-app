@@ -29,22 +29,23 @@ Charts and SVG take colours as `hsl(var(--token))`; shared recharts props are in
 `rounded-card` (12px) — cards, panels, list rows · `rounded-hero` (16px) — hero tiles and bottom sheets · `rounded-full` — pills, avatars.
 Other radius steps do not exist.
 
-### Type (mobile-first; phone is the primary target, desktop reuses the same compact scale)
-Body: `text-xs` 12px (caption) · `text-sm` 13px (secondary / default UI) · `text-base` 15px (primary body) ·
-`text-field` 16px — form fields only (smaller makes iOS zoom the page on focus).
-Roles (weight included, all 700): `text-button` 14 buttons and small bold labels · `text-subheading` 16 row titles · `text-heading` 16 section / card title ·
-`text-title` 22 page title · `text-metric` 18 stat value · `text-metric-lg` 22 big stat · `text-display-sm` 32 · `text-display` 60 (live-run numbers only).
+### Type (mobile-first CSS variables in `src/index.css`; `<768px` uses the tuned mobile scale, `>=768px` preserves the original values)
+Body (`<768px`): `text-xs` 12/18px (caption) · `text-sm` 13/19px (secondary / default UI) · `text-base` 14/21px (primary body, also applied to `body` on mobile) ·
+`text-field` 16/24px — form fields only (smaller makes iOS zoom the page on focus).
+Roles (`<768px`, weight included, all 700 except `display` 900): `text-button` 14/20 buttons and small bold labels · `text-subheading` 15/20 row titles · `text-heading` 18/22 section / card title ·
+`text-title` 22/26 page title · `text-metric` 18/22 stat value · `text-metric-lg` 22/26 big stat · `text-display-sm` 32/35 · `text-display` 60 (live-run numbers only).
 `.eyebrow` = small uppercase label. Weights are binary like Spotify's: body 400, roles 700 (the weight is part of the token). `font-semibold` (600) only for chips, tabs, badges and small labels; avoid `font-medium`; no `font-bold`.
 
 ### Spacing
-| Token | Value | Use |
-|---|---|---|
-| `gutter` | 1rem | horizontal page padding (`px-gutter`, `-mx-gutter` for bleeds) |
-| `section` | 1rem | between sections on a page (`<Page>` does this) |
-| `stack` | 0.75rem | between sibling cards / rows / form fields |
-| `band` | 1.5rem | around a full-bleed divider (`<SectionStack>`) |
-| `card` / `card-sm` | 0.75rem / 0.625rem | padding inside a card / compact row |
-| `nav-clear`, `fab`, `topbar-clear`, `safe-*` | derived | space for the tab bar, floating buttons, sticky header, notches |
+| Token | Mobile (`<768px`) | Desktop (`>=768px`) | Use |
+|---|---|---|---|
+| `gutter` | 1rem (16px) | 1rem (16px) | horizontal page padding (`px-gutter`, `-mx-gutter` for bleeds) |
+| `page-y` | 1rem (16px) | 1.25rem (20px) | vertical page padding |
+| `section` | 1.25rem (20px) | 1rem (16px) | between sections on a page (`<Page>` does this) |
+| `stack` | 0.625rem (10px) | 0.75rem (12px) | between sibling cards / rows / form fields |
+| `band` | 1.25rem (20px) | 1.5rem (24px) | around a full-bleed divider (`<SectionStack>`) |
+| `card` / `card-sm` | 0.875rem / 0.75rem | 0.75rem / 0.625rem | padding inside a card / compact row |
+| `nav-clear`, `fab`, `topbar-clear`, `safe-*` | derived | derived | space for the tab bar, floating buttons, sticky header, notches |
 
 Inside a component the plain Tailwind scale (`gap-1.5`, `px-3` …) is fine for micro-spacing (icon ↔ label).
 

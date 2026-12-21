@@ -25,22 +25,22 @@ export default {
       full: "9999px",
     },
     fontSize: {
-      // Mobile-first scale. Body text is 15px, secondary 13px, captions 12px.
+      // Tokenised scale backed by CSS variables in src/index.css (mobile-first, desktop >=768px restored there).
       // Weights are binary (400 / 700) like Spotify's: roles below carry 700, body text stays 400.
-      button: ["0.875rem", { lineHeight: "1.25rem", fontWeight: "700" }],
-      xs:   ["0.75rem",   { lineHeight: "1rem" }],
-      sm:   ["0.8125rem", { lineHeight: "1.125rem" }],
-      base: ["0.9375rem", { lineHeight: "1.375rem" }],
+      button: ["var(--text-button)", { lineHeight: "var(--leading-button)", fontWeight: "700" }],
+      xs:   ["var(--text-xs)",   { lineHeight: "var(--leading-xs)" }],
+      sm:   ["var(--text-sm)",   { lineHeight: "var(--leading-sm)" }],
+      base: ["var(--text-base)", { lineHeight: "var(--leading-base)" }],
       // Form fields stay 16px on phones: smaller makes iOS zoom the page when one is focused.
-      field: ["1rem", { lineHeight: "1.5rem" }],
+      field: ["var(--text-field)", { lineHeight: "var(--leading-field)" }],
       // Roles (weight is part of the token)
-      subheading:   ["1rem",      { lineHeight: "1.5rem",  fontWeight: "700" }],
-      heading:      ["1rem",      { lineHeight: "1.5rem",  fontWeight: "700" }],
-      title:        ["1.375rem",  { lineHeight: "1.75rem", fontWeight: "700", letterSpacing: "-0.01em" }],
-      metric:       ["1.125rem",  { lineHeight: "1.5rem",  fontWeight: "700" }],
-      "metric-lg":  ["1.375rem",  { lineHeight: "1.75rem", fontWeight: "700" }],
-      "display-sm": ["2rem",      { lineHeight: "2.25rem", fontWeight: "700" }],
-      display:      ["3.75rem",   { lineHeight: "1",       fontWeight: "900" }],
+      subheading:   ["var(--text-subheading)",  { lineHeight: "var(--leading-subheading)", fontWeight: "700" }],
+      heading:      ["var(--text-heading)",     { lineHeight: "var(--leading-heading)",    fontWeight: "700", letterSpacing: "var(--tracking-heading)" }],
+      title:        ["var(--text-title)",       { lineHeight: "var(--leading-title)",      fontWeight: "700", letterSpacing: "var(--tracking-title)" }],
+      metric:       ["var(--text-metric)",      { lineHeight: "var(--leading-metric)",     fontWeight: "700" }],
+      "metric-lg":  ["var(--text-metric-lg)",   { lineHeight: "var(--leading-metric-lg)",  fontWeight: "700" }],
+      "display-sm": ["var(--text-display-sm)",  { lineHeight: "var(--leading-display-sm)", fontWeight: "700" }],
+      display:      ["var(--text-display)",     { lineHeight: "var(--leading-display)",    fontWeight: "900" }],
     },
     boxShadow: {
       none:    "none",

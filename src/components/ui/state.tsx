@@ -23,7 +23,7 @@ export function LoadingState({ label }: { label?: string }) {
 /** "Nothing here" / "not found" message, optionally with a call-to-action underneath. */
 export function EmptyState({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center gap-stack py-12 text-center text-sm text-muted-foreground", className)}>
+    <div className={cn("flex flex-col items-center gap-stack px-card py-10 text-center text-sm text-muted-foreground md:py-12", className)}>
       <div>{children}</div>
       {action}
     </div>

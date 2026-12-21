@@ -19,8 +19,8 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-4 py-2 md:h-9",
-        sm:      "h-8 px-3 text-xs font-semibold",
-        lg:      "h-11 rounded-full px-8",
+        sm:      "h-11 px-3.5 text-sm font-semibold md:h-8 md:px-3 md:text-xs",
+        lg:      "h-11 rounded-full px-6 md:px-8",
         xl:      "h-14 rounded-full px-8 text-heading",
         icon:    "h-11 w-11 md:h-9 md:w-9",
       },
@@ -66,7 +66,7 @@ export const cardVariants = cva("rounded-card border bg-card text-card-foregroun
 
 // Pill used for filters and option pickers (category filter, race distance, month / year select).
 export const chipVariants = cva(
-  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors md:min-h-0 md:py-1.5",
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors md:min-h-0 md:px-4 md:py-1.5",
   {
     variants: {
       active: {
