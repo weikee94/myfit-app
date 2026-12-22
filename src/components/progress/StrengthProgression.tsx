@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useExercises } from "@/hooks/useExercises";
 import { useProgressionSuggestion } from "@/hooks/useProgression";
 import { useAuth } from "@/hooks/useAuth";
@@ -42,7 +43,12 @@ export default function StrengthProgression() {
       ) : (
         <EmptyState>
           <p>No progression data yet.</p>
-          <p className="mt-1">Log a strength session and set up a progression rule to start tracking.</p>
+          <p className="mt-1">Set up a progression rule, then log a session.</p>
+          {exerciseId && (
+            <Link to={`/exercises/${exerciseId}`} className="mt-2 inline-block font-semibold text-foreground underline underline-offset-4">
+              Set up a rule
+            </Link>
+          )}
         </EmptyState>
       )}
     </Section>

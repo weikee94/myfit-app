@@ -95,7 +95,8 @@ export async function fetchLastSetsForExercise(exerciseId: string, userId: strin
     .select("workout_sets(*), workout:workouts!inner(id, date, user_id)")
     .eq("exercise_id", exerciseId)
     .eq("workout.user_id", userId)
-    .order("workout.date", { ascending: false })
+    // Order by the embedded session's date. "workout.date" is not valid PostgREST syntax (HTTP 400).
+    .order("workout(date)", { ascending: false })
     .limit(1);
   if (error) throw error;
   const raw = data?.[0] as { workout_sets: { actual_reps: number | null; weight_kg: number | null; rpe: number | null; rir: number | null; completed: boolean; set_number: number }[] } | undefined;

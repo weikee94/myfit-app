@@ -51,6 +51,9 @@ export function useFinalizeStrengthWorkout() {
   return useMutation({
     mutationFn: ({ workoutId, exercises }: { workoutId: string; exercises: ActiveExercise[] }) =>
       finalizeStrengthWorkout(workoutId, exercises),
-    onSuccess:  () => qc.invalidateQueries({ queryKey: ["workouts"] }),
+    onSuccess:  () => Promise.all([
+      qc.invalidateQueries({ queryKey: ["workouts"] }),
+      qc.invalidateQueries({ queryKey: ["progression-suggestion"] }),
+    ]),
   });
 }

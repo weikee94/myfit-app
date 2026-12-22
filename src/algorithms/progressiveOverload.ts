@@ -26,6 +26,13 @@ export interface ProgressionSuggestion {
   confidence:          "high" | "medium" | "low";
 }
 
+// The weight to progress from: the heaviest completed set of the last session, so the suggestion follows
+// what was actually lifted. The rule's stored weight is used until there is such a set.
+export function workingWeight(lastSessionSets: SetRecord[], storedWeight: number | null): number {
+  const lifted = lastSessionSets.filter((s) => s.completed && s.weight_kg !== null).map((s) => Number(s.weight_kg));
+  return lifted.length > 0 ? Math.max(...lifted) : storedWeight ?? 0;
+}
+
 // Double progression: promote only when all target sets hit top of rep range at acceptable RPE.
 export function calculateDoubleProgression(
   lastSessionSets: SetRecord[],

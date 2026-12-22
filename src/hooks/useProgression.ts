@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchProgressionRule, upsertProgressionRule, updateCurrentWeight } from "@/api/progression";
 import { fetchLastSetsForExercise } from "@/api/workouts";
-import { suggestNextWeight } from "@/algorithms/progressiveOverload";
+import { suggestNextWeight, workingWeight } from "@/algorithms/progressiveOverload";
 import type { ProgressionRuleInsert } from "@/types/database";
 
 export function useProgressionRule(userId: string, exerciseId: string) {
@@ -32,7 +32,7 @@ export function useProgressionSuggestion(userId: string, exerciseId: string) {
           weight_increment_kg:   rule.weight_increment_kg,
           sessions_between_incr: rule.sessions_between_incr,
         },
-        rule.current_weight_kg ?? 0
+        workingWeight(lastSets, rule.current_weight_kg)
       );
       return { rule, suggestion };
     },
@@ -43,7 +43,10 @@ export function useUpsertProgressionRule() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (rule: ProgressionRuleInsert) => upsertProgressionRule(rule),
-    onSuccess:  (_, vars) => qc.invalidateQueries({ queryKey: ["progression", vars.user_id, vars.exercise_id] }),
+    onSuccess:  (_, vars) => Promise.all([
+      qc.invalidateQueries({ queryKey: ["progression", vars.user_id, vars.exercise_id] }),
+      qc.invalidateQueries({ queryKey: ["progression-suggestion", vars.user_id, vars.exercise_id] }),
+    ]),
   });
 }
 
