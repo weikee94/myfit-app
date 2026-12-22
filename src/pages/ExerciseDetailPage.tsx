@@ -5,6 +5,7 @@ import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Page, PageHeader } from "@/components/layout/Page";
 import ExerciseDemo from "@/components/exercise/ExerciseDemo";
 import ProgressionSuggestionCard from "@/components/progression/ProgressionSuggestionCard";
+import ProgressionRuleForm from "@/components/progression/ProgressionRuleForm";
 import { useExercise } from "@/hooks/useExercises";
 import { useAuth } from "@/hooks/useAuth";
 import { useProgressionSuggestion } from "@/hooks/useProgression";
@@ -59,6 +60,10 @@ export default function ExerciseDetailPage() {
 
       {progData && (
         <ProgressionSuggestionCard exerciseName={exercise.name} suggestion={progData.suggestion} />
+      )}
+
+      {user && exercise.category === "strength" && (
+        <ProgressionRuleForm key={exercise.id} userId={user.id} exerciseId={exercise.id} />
       )}
     </Page>
   );
